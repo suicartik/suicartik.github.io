@@ -2,6 +2,7 @@
   "name": "Samur Koyu",
   "short_name": "Samur Koyu",
   "lang": "tr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
