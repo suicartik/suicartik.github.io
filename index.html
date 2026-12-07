@@ -493,17 +493,114 @@ textarea:focus{border-color:#a8dbe4}
 .undo-btn span{font-size:19px;line-height:1}
 .undo-btn[hidden],#panel[hidden],#panel [hidden]{display:none}
 .app[data-time="night"] .undo-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#fdf6ff}
-#panel{position:absolute;inset:0;z-index:31;display:grid;place-items:center;background:rgba(48,34,62,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:auto;padding:16px}
+.brand .title{user-select:none;-webkit-user-select:none}
+/* ---------- saat + hava ambiyansı ---------- */
+#sunDay,#sunSet,#moon{display:none}
+.amb-body{transition:transform 20s linear,opacity 2s ease}
+.app.amb-fast .amb-body{transition:transform 1s ease,opacity 1s ease}
+.app.no-fade .amb-body{transition:none}
+.amb-rays{animation:ambSpin 80s linear infinite}
+@keyframes ambSpin{to{transform:rotate(360deg)}}
+#stars,#wxClouds,#clouds,#birds,#sunRefl,#moonRefl{transition:opacity 2s ease}
+#wxRain,#wxFog,#wxFlash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wxRain{transition:opacity 1.5s}
+#wxFog{opacity:0;transition:opacity 2s;overflow:hidden}
+#wxFog i{position:absolute;left:-40%;width:180%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0));filter:blur(6px);animation:fogDrift 38s ease-in-out infinite alternate}
+#wxFog i:nth-child(1){top:30%}#wxFog i:nth-child(2){top:46%;animation-duration:52s;animation-delay:-20s}#wxFog i:nth-child(3){top:60%;animation-duration:44s;animation-delay:-9s}
+#wxFog.night i{background:radial-gradient(closest-side,rgba(190,198,230,.55),rgba(190,198,230,0))}
+@keyframes fogDrift{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+#wxFlash{background:#f4f6ff;opacity:0;mix-blend-mode:screen}
+#wxFlash.on{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:0}6%{opacity:.85}12%{opacity:.1}20%{opacity:.6}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.amb-rays,#wxFog i{animation:none}#wxFlash.on{animation:none}}
+.clock{pointer-events:auto;height:40px;padding:0 11px;border-radius:14px;border:1px solid var(--glass-brd);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--hud-ink);box-shadow:0 4px 14px -6px rgba(60,40,60,.25)}
+.clock b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.clock span{font-size:10.5px;font-weight:800;opacity:.85;white-space:nowrap}
+
+/* ---------- koy paneli ---------- */
+#panel{position:absolute;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;background:rgba(48,34,62,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:12px;padding-top:calc(12px + env(safe-area-inset-top))}
+.pair-card.adm{max-width:410px;max-height:100%;height:min(100%,780px);overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:linear-gradient(180deg,#fff4ec 0,#fffaf3 140px)}
+.adm-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -16px 6px;padding:16px 16px 10px;background:linear-gradient(135deg,#ffd9c9,#f3d8ff 55%,#cdeef3);border-radius:0 0 22px 22px}
+.adm-head h2{margin:0;font-size:20px}
+.adm-x{width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.75);font-size:16px;font-weight:900;color:var(--ink)}
 #panel input{margin-top:8px}
-#panelErr{min-height:17px;margin-top:8px;font-size:12.5px;font-weight:800;color:#c0554a;text-align:center}
-#panelClose{width:100%}
+#panelErr{position:sticky;bottom:0;min-height:0;margin-top:8px;font-size:13px;font-weight:800;color:#c0554a;text-align:center}
+#panelErr:not(:empty){padding:9px;border-radius:14px;background:#ffe9e5}
+#panelErr.ok:not(:empty){color:#2f7d5b;background:#ddf6e9}
+.adm-tabs{display:flex;gap:6px;overflow-x:auto;margin:4px -16px 12px;padding:2px 16px 6px;scrollbar-width:none}
+.adm-tabs::-webkit-scrollbar{display:none}
+.adm-tabs button{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:900;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,#fff)}
+.adm-tabs button.on{background:var(--c);color:#fff;box-shadow:0 6px 14px -8px var(--c)}
+.adm h4{margin:14px 0 7px;font-size:13px;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px}
+.adm-hint{margin:8px 0 0!important;font-size:12px!important;color:var(--ink-soft)}
+.adm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.adm-stats .st{border-radius:18px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--c) 16%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 35%,#fff)}
+.adm-stats b{display:block;font-size:24px;font-weight:900;color:color-mix(in srgb,var(--c) 75%,#3a2a24)}
+.adm-stats span{font-size:11px;font-weight:800;color:var(--ink-soft)}
+.adm-bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;font-weight:800}
+.adm-bar span{width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-bar i{flex:1;height:12px;border-radius:9px;background:#f3e8dd;overflow:hidden}
+.adm-bar em{display:block;height:100%;border-radius:9px;transition:width .5s}
+.adm-code{margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#d8f3f6,#e9e3ff);font-size:13px;font-weight:700;text-align:center}
+.adm-code b{display:block;font-size:22px;letter-spacing:3px;margin-top:4px}
+.adm-daybar{display:flex;align-items:center;gap:6px}
+.adm-daybar>button{border:0;border-radius:12px;background:#f3e8dd;font-weight:900;padding:10px 12px;color:var(--ink)}
+.adm-daybar .sm{font-size:12px;padding:10px 9px}
+.adm-daypick{position:relative;flex:1;display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;background:#fff;border:1.5px solid #f0e3d6;font-weight:900;font-size:14px}
+.adm-daypick input{position:absolute;inset:0;opacity:0;margin:0!important;width:100%;cursor:pointer}
+.adm-cnt{display:flex;align-items:center;gap:7px;margin-top:8px;padding:8px 10px;border-radius:16px;background:#fff;border:1.5px solid #f0e3d6}
+.adm-cnt .nm{flex:1;font-weight:800;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-cnt b{min-width:44px;text-align:center}
+.adm-cnt button,.adm-step button{width:38px;height:34px;border:0;border-radius:11px;background:#f3e8dd;font-size:18px;font-weight:900;color:var(--ink)}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.adm-flags{margin-top:8px;font-size:12.5px;font-weight:800;color:var(--ink-soft);text-align:center}
+.ev{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 10px;border-radius:14px;background:#fff;border:1.5px solid #f3e6da;margin-bottom:6px}
+.ev-ic{font-size:18px}
+.ev-tx{flex:1;min-width:0;font-size:13px;font-weight:700}
+.ev-note{font-weight:600;color:var(--ink-soft);margin-top:2px;word-break:break-word}
+.ev-t{font-size:11.5px;font-weight:800;color:#b49a8c;font-variant-numeric:tabular-nums}
+.ev>button{border:0;background:none;font-size:15px;padding:4px}
+.ev.edit{display:block;background:#fff7ef}
+.ev-grid{display:grid;grid-template-columns:1fr 1fr 74px;gap:6px}
+.adm select,.adm .ev-grid input,.adm .e-text,#admAddText{width:100%;border:1.5px solid #f0e3d6;border-radius:12px;padding:9px 8px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);background:#fff;margin:0!important}
+.adm .e-text,#admAddText{margin-top:6px!important}
+.ev.edit .ev-grid{grid-template-columns:1fr 1fr 1.2fr}
+.ev-act{display:flex;gap:6px;margin-top:6px}
+.ev-act button{flex:1;border:0;border-radius:12px;padding:9px;font-weight:900;background:#f3e8dd;color:var(--ink)}
+.ev-act .go{background:linear-gradient(135deg,#59c0d1,#8b9cf0);color:#fff}
+.adm-add{margin-top:10px;padding:2px 10px 12px;border-radius:18px;background:linear-gradient(135deg,#fff0e8,#f1ecff)}
+.adm-add h4{margin-top:10px}
+.adm-add .primary{margin-top:8px;padding:11px}
+.adm-warn{width:100%;margin-top:10px;border:1.5px dashed #f0b3a8;border-radius:14px;padding:11px;background:#fff5f2;font-size:13px;font-weight:900;color:#c0554a}
+.adm-days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.adm-days button{border:0;border-radius:12px;padding:8px 4px;background:#fff;box-shadow:inset 0 0 0 1.5px #f0e3d6;font-size:12.5px;font-weight:900;color:var(--ink)}
+.adm-days button.on{background:#ffe2d8;box-shadow:inset 0 0 0 1.5px #f39882}
+.adm-days small{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:2px}
 .pp{background:#fff;border:1.5px solid #f0e3d6;border-radius:18px;padding:10px;margin-bottom:10px}
-.pp-top,.pp-cups{display:flex;align-items:center;gap:7px}
+.pp-head{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:8px}
+.pp-head em{margin-left:auto;font-style:normal;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#e6f6ee;color:#2f7d5b}
+.pp-top{display:flex;align-items:center;gap:7px}
 .pp-top input{margin:0!important;flex:1;min-width:0;padding:8px 10px!important}
 .pp button{border:0;border-radius:12px;background:#f3e8dd;font-family:inherit;font-weight:900;font-size:13px;color:var(--ink);padding:9px 12px}
-.pp-cups{margin-top:8px;justify-content:space-between}
-.pp-cups b{flex:1;text-align:center;font-size:14px}
-.brand .title{user-select:none;-webkit-user-select:none}
+.pp .adm-warn{background:#fff5f2;padding:10px}
+.hat-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.hat-pick button{padding:5px 2px!important;display:flex;flex-direction:column;align-items:center;background:#fbf4ec!important;box-shadow:inset 0 0 0 1.5px transparent}
+.hat-pick button.on{background:#fff0c9!important;box-shadow:inset 0 0 0 1.5px #f2b84b}
+.hat-pick small{font-size:9.5px;line-height:1.1;text-align:center}
+.amb-info{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.amb-info div{padding:9px 10px;border-radius:15px;background:linear-gradient(135deg,#fff3d6,#ffe6ef);border:1.5px solid #fbe2cf}
+.amb-info span{display:block;font-size:10.5px;font-weight:900;color:var(--ink-soft);text-transform:uppercase}
+.amb-info b{display:block;font-size:14px;margin-top:2px}
+.amb-info small{display:block;font-size:10.5px;font-weight:700;color:#b49a8c;margin-top:2px}
+.amb-hour{text-align:center;font-weight:900;font-size:16px}
+#ambSlider{width:100%;margin:8px 0 4px!important;accent-color:#f2994a;height:28px}
+.amb-presets,.amb-wx{display:flex;flex-wrap:wrap;gap:6px}
+.amb-presets button,.amb-wx button{border:0;border-radius:999px;padding:8px 11px;font-size:12.5px;font-weight:900;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #f0e3d6}
+.amb-wx button.on{background:linear-gradient(135deg,#ffd27a,#ff9fb0);color:#fff;box-shadow:none}
+.amb-row{display:flex;gap:8px}
+.amb-row .soft-btn{flex:1}
+.adm-step{display:flex;align-items:center;justify-content:center;gap:16px}
+.adm-step b{font-size:30px;font-weight:900;min-width:48px;text-align:center}
 </style>
 </head>
 <body>
@@ -747,8 +844,8 @@ textarea:focus{border-color:#a8dbe4}
 
 <!-- Koy paneli -->
 <div id="panel" role="dialog" aria-label="Koy paneli" hidden>
-  <div class="pair-card">
-    <h2>Koy paneli 🔒</h2>
+  <div class="pair-card adm">
+    <div class="adm-head"><h2>Koy paneli <span>🔐</span></h2><button class="adm-x" id="panelClose" type="button" aria-label="Kapat">✕</button></div>
     <div id="panelSet">
       <p>İlk kez açılıyor. Bir şifre belirle (en az 6 karakter). Unutma.</p>
       <input id="panelNew" type="password" autocomplete="new-password" placeholder="Yeni şifre" aria-label="Yeni şifre">
@@ -756,15 +853,81 @@ textarea:focus{border-color:#a8dbe4}
       <button class="primary" id="panelSetBtn" type="button">Şifreyi belirle</button>
     </div>
     <div id="panelLogin">
+      <p>Koyun her şeyi burada. Şifreni yaz.</p>
       <input id="panelPassIn" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre">
       <button class="primary" id="panelLoginBtn" type="button">Gir</button>
     </div>
     <div id="panelMain">
-      <p>Bugünün bardakları ve isimler. Değişiklik iki telefona da gider.</p>
-      <div id="panelPeople"></div>
+      <nav class="adm-tabs" id="admTabs">
+        <button type="button" data-tab="ozet" style="--c:#59c0d1">📊 Özet</button>
+        <button type="button" data-tab="gun" style="--c:#f39882">📅 Günler</button>
+        <button type="button" data-tab="uye" style="--c:#a597ea">🦦 Samurlar</button>
+        <button type="button" data-tab="amb" style="--c:#f2b84b">🌗 Ambiyans</button>
+        <button type="button" data-tab="ayar" style="--c:#8fcf8a">⚙️ Ayarlar</button>
+      </nav>
+
+      <section data-tab="ozet"><div id="admOzet"></div></section>
+
+      <section data-tab="gun">
+        <div class="adm-daybar">
+          <button type="button" id="admPrev" aria-label="Önceki gün">◀</button>
+          <label class="adm-daypick"><span id="admDayLbl"></span><input type="date" id="admDay" aria-label="Gün seç"></label>
+          <button type="button" id="admNext" aria-label="Sonraki gün">▶</button>
+          <button type="button" id="admToday" class="sm">Bugün</button>
+        </div>
+        <div id="admDaySum"></div>
+        <h4>Kayıtlar</h4>
+        <div id="admEvents"></div>
+        <div class="adm-add">
+          <h4>Kayıt ekle</h4>
+          <div class="ev-grid"><select id="admAddSlot" aria-label="Kim"></select>
+            <select id="admAddKind" aria-label="Tür"><option value="cup">💧 Bardak</option><option value="splash">💦 Sıçratma</option><option value="note">💌 Not</option></select>
+            <input id="admAddN" type="number" min="1" max="40" value="1" aria-label="Adet"></div>
+          <input id="admAddText" maxlength="90" placeholder="Not yazısı (en çok 90 harf)" hidden>
+          <button type="button" class="primary" id="admAdd">Ekle</button>
+        </div>
+        <button type="button" class="adm-warn" id="admClearDay">🧹 Bu günün bütün kayıtlarını sil</button>
+        <h4>Bütün günler</h4>
+        <div class="adm-days" id="admDays"></div>
+      </section>
+
+      <section data-tab="uye">
+        <div id="admMembers"></div>
+        <button type="button" class="soft-btn" id="admSwap">🔄 Samurların yerini değiştir</button>
+      </section>
+
+      <section data-tab="amb">
+        <div class="amb-info" id="ambInfo"></div>
+        <h4>Saati dene</h4>
+        <div class="amb-hour" id="ambHour"></div>
+        <input type="range" id="ambSlider" min="0" max="23.9" step="0.1" aria-label="Sahne saati">
+        <div class="amb-presets" id="ambPresets">
+          <button type="button" data-p="safak">🌄 Şafak</button><button type="button" data-p="sabah">🌤️ Sabah</button><button type="button" data-p="ogle">☀️ Öğle</button>
+          <button type="button" data-p="aksam">🌆 Akşam</button><button type="button" data-p="gece">🌙 Gece</button><button type="button" data-p="oto">🔄 Gerçek</button>
+        </div>
+        <h4>Havayı dene</h4>
+        <div class="amb-wx" id="ambWx"></div>
+        <p class="adm-hint" id="ambDirty">Şu an yalnız bu telefonda önizleme. Panel kapanınca geri döner.</p>
+        <button type="button" class="primary" id="ambSave">İki telefona da uygula</button>
+        <div class="amb-row"><button type="button" class="soft-btn" id="ambReset">Önizlemeyi bırak</button><button type="button" class="soft-btn" id="ambAuto">Gerçeğe dön</button></div>
+        <p class="adm-hint" id="ambState"></p>
+      </section>
+
+      <section data-tab="ayar">
+        <h4>Günlük hedef (kişi başı bardak)</h4>
+        <div class="adm-step"><button type="button" id="admGoalMinus" aria-label="Azalt">−</button><b id="admGoal">8</b><button type="button" id="admGoalPlus" aria-label="Artır">+</button></div>
+        <p class="adm-hint">İkinizin toplamı hedefin iki katına varınca o gece kavuşursunuz. Geçmiş günler de yeni hedefe göre sayılır.</p>
+        <h4>Panel şifresini değiştir</h4>
+        <input id="admPass1" type="password" autocomplete="new-password" placeholder="Yeni şifre" aria-label="Yeni şifre">
+        <input id="admPass2" type="password" autocomplete="new-password" placeholder="Yeni şifre tekrar" aria-label="Yeni şifre tekrar">
+        <button type="button" class="soft-btn" id="admPassBtn">Şifreyi değiştir</button>
+        <h4>Yedek</h4>
+        <button type="button" class="soft-btn" id="admExport">⬇️ Bütün kayıtları indir (JSON)</button>
+        <h4>Tehlikeli</h4>
+        <button type="button" class="adm-warn" id="admWipe">💣 Koyu sıfırla (bütün kayıtlar silinir)</button>
+      </section>
     </div>
     <div id="panelErr" aria-live="polite"></div>
-    <button class="link-btn" id="panelClose" type="button">Kapat</button>
   </div>
 </div>
 
@@ -881,7 +1044,7 @@ const $$=s=>Array.from(document.querySelectorAll(s));
 const app=$('#app');
 
 /* ================= Sabitler ================= */
-const GOAL=8;               // kişi başı "rahat" hedef
+let GOAL=8;               // kişi başı "rahat" hedef
 const LOW=610, HIGH=480;    // su seviyesi (sığ -> dolu)
 const OS=.97;               // samur boyu
 const SEAT={me:{x:74,y:456},partner:{x:326,y:456}};
@@ -974,7 +1137,7 @@ function fmtDate(s){const p=s.split('-');return (+p[2])+' '+MONTHS[+p[1]-1]}
 
 /* ================= Zaman ================= */
 function phase(){
-  if(false) return state.timeMode;
+  if(typeof ambPhase==='function'){const p=ambPhase();if(p) return p}
   const h=new Date().getHours();
   if(h>=6&&h<17) return 'day';
   if(h>=17&&h<20) return 'sunset';
@@ -984,6 +1147,7 @@ function applyTime(instant){
   const p=phase();
   if(instant){app.classList.add('no-fade');requestAnimationFrame(()=>requestAnimationFrame(()=>app.classList.remove('no-fade')))}
   app.dataset.time=p;
+  if(typeof ambRender==='function'&&ambRender(instant)) return;
   const lbl={day:'Gündüz ☀️',sunset:'Gün batımı 🌅',night:'Gece 🌙'}[p];
   const ico={day:'☀️',sunset:'🌅',night:'🌙'}[p];
   const d=new Date();
@@ -1501,7 +1665,7 @@ function updateStatus(){
   if(p>=1) s='Kavuştular! El ele, sırtüstü mışıl mışıl 💤💞';
   else if(state.calm) s='Bugün sakin bir gün. Samurlar kayalarında kestiriyor; yarın koy yine dolar 🌙';
   else if(ph==='night'&&p<1&&performance.now()-lastCupAt>15000) s=p<.16?'Samurlar kayalarında uyukluyor. Bir bardak su, tatlı bir rüya 🌙':'Samurlar suyun üstünde kestiriyor. Bir bardak daha, kavuşsunlar 🌙';
-  else if(p===0) s='Günaydın! Sular çekilmiş, samurlar kayalarında güneşleniyor ☀️';
+  else if(p===0) s=({'Şafak':'Günaydın erkenci! Sular çekilmiş, samurlar güneşi bekliyor 🌄','Öğle':'Tünaydın! Sular çekilmiş, samurlar kayalarında güneşleniyor ☀️','İkindi':'Sular çekilmiş, samurlar kayalarında ikindi güneşinde 🌇','Akşam':'İyi akşamlar! Sular çekilmiş, samurlar gün batımını izliyor 🌅'})[app.dataset.part]||'Günaydın! Sular çekilmiş, samurlar kayalarında güneşleniyor ☀️';
   else if(p<.16) s='Koy yavaş yavaş doluyor… samurlar suyu kokluyor 💧';
   else if(p<.5) s='Samurlar suya indi, birbirlerine doğru yüzüyorlar 🦦';
   else if(p<.8) s='Birbirlerini gördüler! Biraz daha su, biraz daha yakın 👀';
@@ -1654,7 +1818,7 @@ const POLL_MS=4000;
 function jget(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let session=jget(SKEY,null), outbox=jget(OKEY,[]), member=jget(MKEY,null);
-let firstSync=true, syncing=false, flushing=null, history=null, pollT=null, offline=false, seq=0;
+let koySurum=null,firstSync=true, syncing=false, flushing=null, history=null, pollT=null, offline=false, seq=0;
 
 function uuid(){
   if(crypto.randomUUID) return crypto.randomUUID();
@@ -1726,14 +1890,20 @@ async function sync(){
     const members=await api('/rest/v1/uye?select=user_id,koy_id,slot,name,hat');
     const mine=members.find(m=>m.user_id===session.uid);
     if(!mine){member=null;jset(MKEY,null);showPairing();return}
-    const koy=(await api('/rest/v1/koy?select=code'))[0]||{};
+    const koy=(await api('/rest/v1/koy?select=code,ayar'))[0]||{};
+    // panel ayarları: hedef, ambiyans; panel bir şey değiştirdiyse geçmiş yeniden okunur
+    const ayar=koy.ayar||{};
+    if(ayar.hedef&&ayar.hedef!==GOAL){GOAL=ayar.hedef;lastStatus=''}
+    if(typeof ambSetOverride==='function'&&AMB) ambSetOverride(ayar.saat,ayar.hava);
+    if(koySurum!==null&&ayar.surum!==koySurum) history=null;
+    koySurum=ayar.surum===undefined?0:ayar.surum;
     member={koy:mine.koy_id,slot:mine.slot,code:koy.code||null,paired:members.length>1};jset(MKEY,member);
     for(const p of outbox){p.koy_id=member.koy;p.slot=member.slot}
     jset(OKEY,outbox);
     await flush();
     state.active=mine.slot;
-    for(const m of members) state.names[m.slot]=m.name||(m.slot==='me'?'Ben':'Sevgilim');
-    for(const w of ['me','partner']) if(!members.some(m=>m.slot===w)) state.names[w]='Sevgilim';
+    for(const m of members){state.names[m.slot]=m.name||(m.slot==='me'?'Ben':'Sevgilim');state.hats[m.slot]=m.hat||'yok'}
+    for(const w of ['me','partner']) if(!members.some(m=>m.slot===w)){state.names[w]='Sevgilim';state.hats[w]='yok'}
 
     // ilk seferde tüm geçmiş, sonra yalnız bugün
     const t=today(),seq0=seq;
@@ -1844,39 +2014,419 @@ if(member){state.active=member.slot;renderTags();renderLink();startLive()}
 else if(session){startLive()}
 else showPairing();
 
-/* ================= Yanlış basılan bardağı geri alma ================= */
-let undoing=false;
-$('#undoBtn').addEventListener('click',async()=>{
-  const me=state.active;
-  if(undoing||!member||!state.cups[me]) return;
-  undoing=true;seq++;
-  try{
-    await flush();
-    const t=today(),wait=outbox.filter(r=>r.day===t);
-    if(wait.length){outbox=outbox.filter(r=>r.id!==wait[wait.length-1].id);jset(OKEY,outbox)}   // henüz gitmemişti
-    else{
-      const res=await api('/rest/v1/rpc/bardak_geri_al',{method:'POST',body:{p_day:t}});
-      if(res.error){toast('Geri alınacak bardak yok');return}
-    }
-    seq++;
-    state.cups[me]=Math.max(0,state.cups[me]-1);
-    const i=state.pebbles.lastIndexOf(me);if(i>=0) state.pebbles.splice(i,1);
-    if(progress()<1) state.reunitedToday=false;
-    save();renderPebbles(false);updateStatus();renderCups();
-    toast('Bir bardak geri alındı ↶');
-  }catch(e){toast('Bağlantı yok, geri alınamadı')}
-  finally{undoing=false;sync()}
-});
+/* ================= Saat + hava ambiyansı ================= */
+// Saat bir zaman servisinden alınır (çökerse cihaz saati), konum tarayıcıdan (izin yoksa Karabük),
+// hava ve gün doğumu/batımı Open-Meteo'dan (anahtarsız). Gökyüzü renkleri, güneş, ay, yıldızlar,
+// bulut, yağmur, kar, sis ve fırtına bunlara göre akıcı değişir. Panel bunu elle zorlayabilir.
+var AMB=null;
+const LKEY='samurKoyu.canli.konum';
+const KARABUK={lat:41.2061,lon:32.6204,ad:'Karabük'};
+const AMB_VARS=['sky-top','sky-mid','sky-bot','hill-far','hill-near','floor','floor2','wb1','wb2','wf1','wf2','rock','rock-hi','rock-sh','moss','sand','sand2','leaf','leaf2','cloud'];
+const PALS={
+  night:  ['#18224f','#2f3a74','#5a5690','#2b3a68','#33467a','#5c5a85','#4a4874','#30528b','#1d3466','#4170a8','#244477','#4c5080','#666c9c','#3a3d66','#4f7c78','#8e88ae','#7a749e','#4f7d79','#3f6766','#8a8fc0'],
+  dawn:   ['#3d3f7e','#b27aa6','#ffb59a','#8d7fa3','#7d7398','#c3a59f','#a98f92','#8c8fbf','#5d6a9e','#a9a3cf','#6f78aa','#8f7f97','#b19cae','#6f6380','#8a9a8a','#d9bfb8','#c6a8a6','#8f9c84','#7a8775','#ffc9c4'],
+  sunset: ['#f39fa4','#ffc59c','#ffe8bd','#dfa9aa','#c99199','#efc7aa','#ddae92','#e9a9a8','#b98aa9','#f6c2b0','#c99bb3','#bf8d80','#deaa98','#9f7268','#c3b28a','#f7d4b6','#e9bb99','#b4ae7c','#9c9469','#ffe2d6'],
+  morning:['#7ec8ef','#cdeaf7','#ffe3c4','#b7dbc3','#9dcdad','#efd8b8','#ddc29c','#8fd6dc','#5ab5c6','#afe9e6','#64bfcc','#d3b197','#ecd2b8','#b39076','#a9d699','#fae6c9','#efd4ae','#92cb98','#72b586','#ffffff'],
+  noon:   ['#5fbde9','#b5e4f5','#e9f7f6','#a8d8b5','#8ccb9f','#ecd6b6','#dcc099','#6fd0d6','#3fa9bd','#8fe6e0','#48b3c4','#cfae92','#e8cdb3','#b08d72','#a5d394','#fbe9cc','#efd3ad','#8cc795','#6fb383','#ffffff'],
+  golden: ['#86c3e6','#ffe0b0','#ffd59a','#c9d7a8','#b3c693','#f0cfa5','#dfb88e','#9fcfc8','#6aa9b3','#c3e2cf','#78b3b8','#d6a98a','#f0c9a8','#b38667','#b9cf8c','#fbe0b8','#f2c99a','#a6c784','#8bb173','#fff3dd'],
+  dusk:   ['#2b2c66','#7a4f8f','#e58a8a','#5d4f7f','#6b5584','#8f7392','#786183','#6a5f9a','#3f3f78','#8a77a8','#514b86','#6f5d83','#8f7ba0','#54476b','#6b7a7a','#b097b0','#9b829f','#6d7d78','#5a6866','#d8a3b8']
+};
+const WX={ // bulut, grilik, yağmur, kar, sis, fırtına
+  acik:{c:.12,g:0,r:0,s:0,f:0,t:0,ad:'Açık',ic:'☀️'},
+  bulut:{c:.55,g:.12,r:0,s:0,f:0,t:0,ad:'Parçalı bulutlu',ic:'⛅'},
+  kapali:{c:1,g:.42,r:0,s:0,f:0,t:0,ad:'Kapalı',ic:'☁️'},
+  yagmur:{c:1,g:.5,r:.7,s:0,f:0,t:0,ad:'Yağmurlu',ic:'🌧️'},
+  kar:{c:.9,g:.3,r:0,s:.75,f:0,t:0,ad:'Karlı',ic:'🌨️'},
+  sis:{c:.5,g:.32,r:0,s:0,f:1,t:0,ad:'Sisli',ic:'🌫️'},
+  firtina:{c:1,g:.72,r:1,s:0,f:0,t:1,ad:'Fırtınalı',ic:'⛈️'}
+};
+function wxFromCode(code,cloud){
+  let k='acik',r=null;
+  if(code===2) k='bulut';
+  else if(code===3) k='kapali';
+  else if(code===45||code===48) k='sis';
+  else if((code>=51&&code<=67)||(code>=80&&code<=82)){k='yagmur';r=code<=57?.35:(code===65||code===82||code===67)?1:.65}
+  else if((code>=71&&code<=77)||code===85||code===86){k='kar';r=code===75||code===86?1:.6}
+  else if(code>=95) k='firtina';
+  const w=Object.assign({},WX[k],{kind:k});
+  if(r!==null){if(k==='kar') w.s=r;else w.r=r}
+  if(typeof cloud==='number'&&(k==='acik'||k==='bulut')) w.c=Math.max(.05,cloud/100);
+  return w;
+}
 
-/* ================= Koy paneli (başlığa 5 kez dokun) ================= */
+/* ---------- renk yardımcıları ---------- */
+function hx(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function mixc(a,b,t){const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=t=>t*t*(3-2*t);
+
+// iki renk arası geçişte doygunluk düşmesin (mavi→pembe arası griye dönmesin)
+function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return [h,s,l]}
+function hsl2hex(h,s,l){const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+function mixv(a,b,t){
+  const m=mixc(a,b,t),[h,s,l]=rgb2hsl(hx(m)),sa=rgb2hsl(hx(a))[1],sb=rgb2hsl(hx(b))[1];
+  return hsl2hex(h,Math.max(s,sa+(sb-sa)*t),l);
+}
+
+/* ---------- güneş hesabı (servis yoksa yedek) ---------- */
+function solarTimes(lat,lon,date,tzMin){
+  const rad=Math.PI/180,doy=Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-Date.UTC(date.getUTCFullYear(),0,0))/864e5);
+  const g=2*Math.PI/365*(doy-1);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const ha=Math.acos(clamp(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec),-1,1))/rad;
+  return {sr:720-4*(lon+ha)-eq+tzMin,ss:720-4*(lon-ha)-eq+tzMin};
+}
+
+/* ---------- durum ---------- */
+function ambInit(){
+  const saved=jget(LKEY,null);
+  AMB={
+    skew:0,timeSrc:'cihaz',timeAt:0,
+    loc:saved||Object.assign({kaynak:'varsayılan'},KARABUK),
+    tz:null,sr:null,ss:null,wx:null,temp:null,wxAt:0,
+    over:{saat:null,hava:null},prev:{saat:null,hava:null},
+    lastKey:'',phase:null
+  };
+  buildSky();
+  ambTick();setInterval(ambTick,1000);
+  syncClock();setInterval(syncClock,10*60*1000);
+  locate();
+  setInterval(()=>{if(Date.now()-AMB.wxAt>15*60*1000) fetchWeather()},60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncClock();if(Date.now()-AMB.wxAt>10*60*1000) fetchWeather()}});
+}
+function nowMs(){return Date.now()+(AMB?AMB.skew:0)}
+
+/* saat: önce timeapi.io, sonra worldtimeapi; ikisi de çökerse cihaz */
+async function syncClock(){
+  const tries=[
+    ['https://timeapi.io/api/time/current/zone?timeZone=UTC',d=>Date.parse(d.dateTime.replace(/(\.\d{3})\d*/,'$1')+'Z')],
+    ['https://time.now/developer/api/timezone/Etc/UTC',d=>Date.parse(d.utc_datetime||d.datetime)],
+    ['https://worldtimeapi.org/api/timezone/Etc/UTC',d=>Date.parse(d.utc_datetime)]
+  ];
+  for(const [url,parse] of tries){
+    try{
+      const t0=Date.now(),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),6000);
+      const r=await fetch(url,{cache:'no-store',signal:ctl.signal});clearTimeout(to);
+      if(!r.ok) continue;
+      const ms=parse(await r.json()),t1=Date.now();
+      if(!isFinite(ms)) continue;
+      AMB.skew=ms+(t1-t0)/2-t1;AMB.timeSrc=new URL(url).hostname;AMB.timeAt=t1;
+      return;
+    }catch(e){}
+  }
+  AMB.skew=0;AMB.timeSrc='cihaz';
+  setTimeout(()=>{if(AMB.timeSrc==='cihaz') syncClock()},60*1000);   // biraz sonra yine dene
+}
+
+/* konum: izin varsa tarayıcı, yoksa Karabük */
+function locate(){
+  fetchWeather();
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3);
+    const old=AMB.loc;
+    const moved=!old||old.kaynak!=='konum'||Math.abs(old.lat-lat)>.05||Math.abs(old.lon-lon)>.05;
+    AMB.loc={lat,lon,ad:moved?'':old.ad,kaynak:'konum'};
+    if(moved){jset(LKEY,AMB.loc);placeName();fetchWeather()}
+  },()=>{
+    if(AMB.loc.kaynak==='konum') return;   // daha önce izin verilmişti, eski konum kalsın
+    AMB.loc=Object.assign({kaynak:'varsayılan'},KARABUK);
+  },{timeout:12000,maximumAge:30*60*1000});
+}
+async function placeName(){
+  try{
+    const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${AMB.loc.lat}&longitude=${AMB.loc.lon}&localityLanguage=tr`);
+    const d=await r.json();
+    AMB.loc.ad=d.city||d.locality||d.principalSubdivision||'';jset(LKEY,AMB.loc);
+  }catch(e){}
+}
+async function fetchWeather(){
+  const {lat,lon}=AMB.loc;
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,is_day&daily=sunrise,sunset&timezone=auto&forecast_days=2`,{cache:'no-store'});
+    if(!r.ok) throw 0;
+    const d=await r.json();
+    AMB.tz=d.utc_offset_seconds/60;
+    const m=s=>{const t=s.split('T')[1].split(':');return +t[0]*60+ +t[1]};
+    AMB.sr=m(d.daily.sunrise[0]);AMB.ss=m(d.daily.sunset[0]);AMB.srNext=m(d.daily.sunrise[1]);
+    AMB.wx=wxFromCode(d.current.weather_code,d.current.cloud_cover);
+    AMB.wind=d.current.wind_speed_10m||0;
+    AMB.temp=Math.round(d.current.temperature_2m);
+    AMB.wxAt=Date.now();
+  }catch(e){AMB.wxAt=Date.now()-10*60*1000}   // 5 dakika sonra yine dene
+  AMB.lastKey='';ambTick();
+}
+
+/* ---------- zaman çizelgesi ---------- */
+function localMinutes(){
+  const tz=AMB.tz!==null?AMB.tz:-new Date().getTimezoneOffset();
+  const d=new Date(nowMs()+tz*60000);
+  return {min:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60,date:d,tz};
+}
+function sunTimes(tz,date){
+  if(AMB.sr!==null) return {sr:AMB.sr,ss:AMB.ss};
+  return solarTimes(AMB.loc.lat,AMB.loc.lon,date,tz);
+}
+function sceneTime(){
+  const L=localMinutes(),st=sunTimes(L.tz,L.date);
+  const forced=AMB.prev.saat!==null?AMB.prev.saat:AMB.over.saat;
+  return {m:forced!==null?forced*60:L.min,forced:forced!==null,sr:st.sr,ss:st.ss,L};
+}
+function weatherNow(){
+  const forced=AMB.prev.hava||AMB.over.hava;
+  if(forced) return Object.assign({},WX[forced],{kind:forced,forced:true});
+  return AMB.wx||Object.assign({},WX.acik,{kind:'acik'});
+}
+function keyframes(sr,ss){
+  const noon=(sr+ss)/2;
+  return [[sr-80-1440,'night'],[ss+75-1440,'night'],[sr-80,'night'],[sr-30,'dawn'],[sr+8,'sunset'],[sr+55,'morning'],[noon,'noon'],[ss-100,'golden'],[ss-22,'sunset'],[ss+20,'dusk'],[ss+75,'night'],[sr-80+1440,'night']]
+    .sort((a,b)=>a[0]-b[0]);
+}
+function paletteAt(m,sr,ss){
+  const k=keyframes(sr,ss);
+  for(let i=0;i<k.length-1;i++){
+    if(m>=k[i][0]&&m<=k[i+1][0]){
+      const t=smooth((m-k[i][0])/Math.max(1,k[i+1][0]-k[i][0]));
+      return PALS[k[i][1]].map((c,j)=>mixv(c,PALS[k[i+1][1]][j],t));
+    }
+  }
+  return PALS.night.slice();
+}
+function dayPart(m,sr,ss){
+  if(m<sr-40||m>=ss+70) return ['Gece','🌙'];
+  if(m<sr+40) return ['Şafak','🌄'];
+  if(m<690) return ['Sabah','🌤️'];
+  if(m<900) return ['Öğle','☀️'];
+  if(m<ss-60) return ['İkindi','🌇'];
+  return ['Akşam','🌆'];
+}
+// uygulamanın mantığı (uyku, kavuşma gecesi) için üç evre
+function ambPhase(){
+  if(!AMB) return null;
+  const s=sceneTime();
+  if(s.m<s.sr-30||s.m>=s.ss+45) return 'night';
+  if(s.m>=s.ss-80) return 'sunset';
+  return 'day';
+}
+
+/* ---------- sahne parçaları ---------- */
+let sunG,moonG,moonShade,wxCl,canvas,ctx2,fogEl,flashEl,clockEl;
+function buildSky(){
+  const sc=$('#scene'),cl=$('#clouds');
+  // güneş: ufukta turuncu, tepede sarı
+  sunG=el('g',{id:'ambSun',class:'amb-body'});
+  el('circle',{r:90,fill:'url(#gSetGlow)',class:'sun-low'},sunG);
+  el('circle',{r:70,fill:'url(#gSunGlow)',class:'sun-high'},sunG);
+  const rays=el('g',{class:'amb-rays sun-high',fill:'#fff2ae',opacity:.7},sunG);
+  for(let i=0;i<12;i++) el('path',{d:'M-3,-43 L0,-67 L3,-43 Z',transform:`rotate(${i*30})`},rays);
+  el('circle',{r:27,fill:'#ffe9a0',class:'sun-disc'},sunG);
+  el('circle',{r:21,fill:'#fff6cf',class:'sun-core'},sunG);
+  sc.insertBefore(sunG,cl);
+  // ay: evresi tarihe göre
+  moonG=el('g',{id:'ambMoon',class:'amb-body'});
+  el('circle',{r:80,fill:'url(#gMoonGlow)'},moonG);
+  const defs=sc.querySelector('defs');
+  const mask=el('mask',{id:'mMoon'},defs);
+  el('circle',{r:24,fill:'#fff'},mask);
+  moonShade=el('circle',{r:25,fill:'#000'},mask);
+  el('circle',{r:24,fill:'#fff6d8',opacity:.12},moonG);   // karanlık yüzün hafif ışığı
+  const lit=el('g',{mask:'url(#mMoon)'},moonG);
+  el('circle',{r:24,fill:'#fff6d8'},lit);
+  el('circle',{cx:-8,cy:-7,r:5,fill:'#efe3bd',opacity:.7},lit);el('circle',{cx:9,cy:8,r:3.5,fill:'#efe3bd',opacity:.7},lit);el('circle',{cx:5,cy:-10,r:2.4,fill:'#efe3bd',opacity:.6},lit);
+  sc.insertBefore(moonG,cl);
+  // havanın bulutları
+  wxCl=el('g',{id:'wxClouds'});
+  const r=rng(77);
+  for(let i=0;i<9;i++){
+    const d=el('g',{class:'drift'},wxCl);d.style.animationDuration=(70+r()*90).toFixed(0)+'s';d.style.animationDelay=(-r()*160).toFixed(0)+'s';
+    const s=(1.1+r()*1.3).toFixed(2),g=el('g',{transform:`translate(0,${(120+r()*230).toFixed(0)}) scale(${s})`},d);
+    el('ellipse',{class:'cloud',cx:0,cy:0,rx:38,ry:13},g);el('circle',{class:'cloud',cx:-14,cy:-9,r:15},g);el('circle',{class:'cloud',cx:11,cy:-13,r:18},g);el('circle',{class:'cloud',cx:28,cy:-4,r:10},g);
+    el('ellipse',{cx:0,cy:6,rx:36,ry:5,fill:'#000',opacity:.06},g);
+  }
+  cl.after(wxCl);
+  // yansımalar güneşi ve ayı izlesin
+  for(const id of ['#sunRefl','#moonRefl']){const g=$(id),inner=el('g',{class:'refl-x'});while(g.firstChild) inner.appendChild(g.firstChild);g.appendChild(inner)}
+  // yağış tuvali, sis, şimşek
+  canvas=document.createElement('canvas');canvas.id='wxRain';ctx2=canvas.getContext('2d');
+  fogEl=document.createElement('div');fogEl.id='wxFog';fogEl.innerHTML='<i></i><i></i><i></i>';
+  flashEl=document.createElement('div');flashEl.id='wxFlash';
+  sc.after(canvas,fogEl,flashEl);
+  // saat rozeti
+  clockEl=document.createElement('div');clockEl.className='clock';clockEl.id='clock';
+  clockEl.innerHTML='<b id="clkT">--:--</b><span id="clkW"></span>';
+  $('.hud-actions').prepend(clockEl);
+}
+
+function moonAge(ms){return (((ms/864e5+2440587.5-2451550.1)/29.530588853)%1+1)%1}
+function arcPos(p){return {x:30+340*p,y:448-210*Math.sin(Math.PI*clamp(p,0,1))}}
+
+function ambRender(instant){
+  if(!AMB) return false;
+  const s=sceneTime(),w=weatherNow(),m=s.m,sr=s.sr,ss=s.ss;
+  // gece ağırlığı: yıldızlar, ay
+  const nightW=m<sr?clamp((sr-15-m)/50,0,1):m>ss?clamp((m-ss-15)/50,0,1):0;
+  // gökyüzü rengi + hava grisi
+  let pal=paletteAt(m,sr,ss);
+  const gray=mixc('#a7b1bc','#272b3f',nightW);
+  pal=pal.map((c,i)=>{
+    const k=i<3?w.g:i<7?w.g*.45:i<11?w.g*.6:i===19?w.g*.85:w.g*.3;
+    return k?mixc(c,i===19?mixc('#cfd5dc','#4a4f68',nightW):gray,k):c;
+  });
+  if(w.s) for(const i of [3,4,15,16,11,12]) pal[i]=mixc(pal[i],nightW>.5?'#9aa3c4':'#f4f7fb',.35*w.s);
+  AMB_VARS.forEach((v,i)=>app.style.setProperty('--'+v,pal[i]));
+
+  // güneş
+  const dayP=(m-sr)/(ss-sr);
+  const sp=arcPos(dayP),elev=Math.sin(Math.PI*clamp(dayP,0,1));
+  const sunVis=clamp(Math.min(m-(sr-12),(ss+12)-m)/25,0,1)*(1-.85*smooth(clamp((w.c-.45)/.55,0,1)));
+  sunG.style.transform=`translate(${sp.x.toFixed(1)}px,${sp.y.toFixed(1)}px)`;
+  sunG.style.opacity=sunVis.toFixed(2);
+  const low=1-smooth(clamp(elev/.45,0,1));
+  sunG.querySelectorAll('.sun-low').forEach(e=>e.style.opacity=low.toFixed(2));
+  sunG.querySelectorAll('.sun-high').forEach(e=>e.style.opacity=(1-low).toFixed(2));
+  sunG.querySelector('.sun-disc').setAttribute('fill',mixc('#ffe9a0','#ffb27a',low));
+  sunG.querySelector('.sun-core').setAttribute('fill',mixc('#fff6cf','#ffc68a',low));
+
+  // ay: gece yayı boyunca
+  const nightLen=1440-(ss-sr),nq=((m-ss+1440)%1440)/nightLen;
+  const mp=arcPos(nq),moonVis=nightW*(1-.8*smooth(clamp((w.c-.5)/.5,0,1)));
+  moonG.style.transform=`translate(${mp.x.toFixed(1)}px,${mp.y.toFixed(1)}px)`;
+  moonG.style.opacity=moonVis.toFixed(2);
+  const age=moonAge(nowMs());
+  moonShade.setAttribute('cx',(age<.5?-96*age:96*(1-age)).toFixed(1));
+
+  // yıldızlar, bulutlar, kuşlar
+  $('#stars').style.opacity=(nightW*(1-.9*w.c)).toFixed(2);
+  wxCl.style.opacity=clamp((w.c-.15)/.85,0,1).toFixed(2);
+  $('#clouds').style.opacity=(nightW>.5?.35:1)*(w.c<.1?.6:1);
+  $('#birds').style.opacity=(w.r||w.s||w.t||nightW>.3)?0:(m>ss-90?.7:1);
+  // yansımalar
+  const sunRefl=$('#sunRefl'),moonRefl=$('#moonRefl');
+  sunRefl.style.opacity=(sunVis*clamp(1-elev/.45,0,1)*.9).toFixed(2);
+  sunRefl.querySelector('.refl-x').setAttribute('transform',`translate(${(sp.x-200).toFixed(1)},0)`);
+  moonRefl.style.opacity=(moonVis*.85).toFixed(2);
+  moonRefl.querySelector('.refl-x').setAttribute('transform',`translate(${(mp.x-300).toFixed(1)},0)`);
+
+  // yağış, sis, fırtına
+  setPrecip(w);
+  fogEl.style.opacity=(w.f*(nightW>.5?.55:.85)).toFixed(2);
+  fogEl.classList.toggle('night',nightW>.5);
+  setStorm(w.t);
+
+  // başlık satırı ve tarayıcı rengi
+  const [part,ic]=dayPart(m,sr,ss);
+  const d=s.L.date;
+  $('#subline').textContent=d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+DAYS[d.getUTCDay()]+' · '+part+' '+ic+(s.forced||w.forced?' · panelden':'');
+  document.querySelector('meta[name=theme-color]').setAttribute('content',pal[0]);
+  app.dataset.part=part;
+  return true;
+}
+function ambTick(){
+  if(!AMB) return;
+  const L=localMinutes(),d=L.date;
+  const t=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');
+  const te=$('#clkT');if(te&&te.textContent!==t) te.textContent=t;
+  const w=weatherNow(),we=$('#clkW');
+  const dark=app.dataset.time==='night',ic=dark&&w.kind==='acik'?'🌙':dark&&w.kind==='bulut'?'☁️':w.ic;
+  const wt=(ic||'')+(AMB.temp!==null?' '+AMB.temp+'°':'');
+  if(we&&we.textContent!==wt) we.textContent=wt;
+  if(clockEl) clockEl.title=(AMB.loc.ad||AMB.loc.kaynak)+' · saat: '+AMB.timeSrc;
+  // sahne her 20 saniyede bir (ya da bir şey değişince) yeniden boyanır
+  const key=Math.floor(nowMs()/20000)+'|'+JSON.stringify(AMB.over)+JSON.stringify(AMB.prev)+(AMB.wx&&AMB.wx.kind);
+  if(key!==AMB.lastKey){
+    AMB.lastKey=key;
+    const p=ambPhase();
+    if(p!==app.dataset.time||p!==AMB.phase){AMB.phase=p;applyTime(false);if(typeof updateStatus==='function'){lastStatus='';updateStatus()}}
+    else ambRender(false);
+  }
+}
+// panel ya da sunucu ayarı
+let fastT=null;
+function ambFast(){app.classList.add('amb-fast');clearTimeout(fastT);fastT=setTimeout(()=>app.classList.remove('amb-fast'),1300)}
+function ambSetOverride(saat,hava){
+  if(!AMB) return;
+  const o={saat:typeof saat==='number'?saat:null,hava:hava&&WX[hava]?hava:null};
+  if(JSON.stringify(o)!==JSON.stringify(AMB.over)){AMB.over=o;AMB.lastKey='';ambFast();ambTick()}
+}
+function ambPreview(saat,hava){if(!AMB) return;ambFast();AMB.prev={saat:saat===undefined?AMB.prev.saat:saat,hava:hava===undefined?AMB.prev.hava:hava};AMB.lastKey='';ambTick()}
+
+/* ---------- yağmur / kar tuvali ---------- */
+let drops=[],precip={r:0,s:0},rainRaf=0,lastRainT=0;
+const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setPrecip(w){
+  precip={r:w.r||0,s:w.s||0,wind:clamp((AMB.wind||12)/40,.1,.9)};
+  const want=Math.round((precip.r*170+precip.s*200)*(lowMotion?.35:1));
+  canvas.style.opacity=want?1:0;
+  if(want&&!rainRaf){lastRainT=performance.now();rainRaf=requestAnimationFrame(rainLoop)}
+  drops.length=Math.min(drops.length,want);
+  precip.n=want;
+}
+function newDrop(top){
+  const W=canvas.width,H=canvas.height,snow=precip.s>precip.r;
+  return {x:Math.random()*W*1.2-W*.1,y:top?-Math.random()*H*.2:Math.random()*H,snow,
+    v:snow?(28+Math.random()*40):(520+Math.random()*320),len:8+Math.random()*14,r:1+Math.random()*2.2,ph:Math.random()*6};
+}
+function rainLoop(t){
+  const dt=Math.min(.05,(t-lastRainT)/1000);lastRainT=t;
+  const dpr=Math.min(2,devicePixelRatio||1),cw=canvas.clientWidth,ch=canvas.clientHeight;
+  if(canvas.width!==Math.round(cw*dpr)||canvas.height!==Math.round(ch*dpr)){canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr)}
+  const W=canvas.width,H=canvas.height;
+  ctx2.clearRect(0,0,W,H);
+  if(!precip.n){drops=[];rainRaf=0;return}
+  while(drops.length<precip.n) drops.push(newDrop(false));
+  const night=app.dataset.time==='night';
+  const slant=precip.wind*.35;
+  ctx2.lineCap='round';
+  for(let i=0;i<drops.length;i++){
+    const p=drops[i];
+    if(p.snow){
+      p.y+=p.v*dpr*dt;p.x+=(Math.sin(t/900+p.ph)*14+precip.wind*20)*dpr*dt;
+      ctx2.fillStyle=night?'rgba(230,236,255,.85)':'rgba(255,255,255,.92)';
+      ctx2.beginPath();ctx2.arc(p.x,p.y,p.r*dpr,0,6.283);ctx2.fill();
+    }else{
+      p.y+=p.v*dpr*dt;p.x+=p.v*slant*dpr*dt;
+      ctx2.strokeStyle=night?'rgba(190,205,255,.45)':'rgba(235,245,255,.6)';ctx2.lineWidth=1.2*dpr;
+      ctx2.beginPath();ctx2.moveTo(p.x,p.y);ctx2.lineTo(p.x-p.len*slant*dpr,p.y-p.len*dpr);ctx2.stroke();
+    }
+    if(p.y>H+10||p.x>W+40) drops[i]=newDrop(true);
+  }
+  rainRaf=requestAnimationFrame(rainLoop);
+}
+let stormT=null;
+function setStorm(on){
+  if(on&&!stormT){
+    const strike=()=>{
+      flashEl.classList.remove('on');void flashEl.offsetWidth;flashEl.classList.add('on');
+      stormT=setTimeout(strike,5000+Math.random()*9000);
+    };
+    stormT=setTimeout(strike,1500);
+  }else if(!on&&stormT){clearTimeout(stormT);stormT=null}
+}
+
+ambInit();
+window.samurAmb=()=>AMB;   // hata ayıklama için
+
+/* ================= Koy paneli (başlığa 3 sn içinde 5 kez dokun) ================= */
+// Her işlem şifreyle sunucudaki panel_yonet fonksiyonuna gider; yetki orada denetlenir.
 const panelBox=$('#panel');
-let panelPass='';                         // yalnız panel açıkken bellekte durur, saklanmaz
+let panelPass='',panelData=null,panelDay=today(),panelTab='ozet',panelEdit=null;   // şifre yalnız panel açıkken bellekte
 const PERR={yanlis:'Şifre yanlış.',kilitli:'Çok fazla yanlış deneme. 15 dakika sonra dene.',kisa:'Şifre en az 6 karakter olmalı.',
-  zaten_var:'Şifre zaten belirlenmiş.',koy_yok:'Panel, iki telefon eşleşince açılır.',cok:'Bir günde en çok 30 bardak.',sifre_yok:'Önce şifre belirlenmeli.'};
+  zaten_var:'Şifre zaten belirlenmiş.',koy_yok:'Panel, iki telefon eşleşince açılır.',cok:'Bir günde en çok 200 kayıt olabilir.',sifre_yok:'Önce şifre belirlenmeli.',
+  samur_yok:'O samurun telefonu bağlı değil.',not_bos:'Not boş olamaz.',olay_yok:'Kayıt bulunamadı.',tek_uye:'Koyda zaten tek telefon var.',
+  kendin:'Kendi telefonunun bağlantısını buradan koparamazsın.',hedef:'Hedef 3 ile 20 arasında olmalı.',onay:'Onay yazısı yanlış.',tur:'Geçersiz tür.',sapka:'Geçersiz şapka.'};
+const KIND={cup:['💧','Bardak'],splash:['💦','Sıçratma'],note:['💌','Not']};
+const HAVA=[['oto','🔄 Gerçek'],['acik','☀️ Açık'],['bulut','⛅ Bulutlu'],['kapali','☁️ Kapalı'],['yagmur','🌧️ Yağmur'],['kar','🌨️ Kar'],['sis','🌫️ Sis'],['firtina','⛈️ Fırtına']];
 const rpc=(ad,body)=>api('/rest/v1/rpc/'+ad,{method:'POST',body:body||{}});
-function panelMsg(m){$('#panelErr').textContent=m||''}
+let msgT=null;
+function panelMsg(m,ok){const e=$('#panelErr');e.textContent=m||'';e.classList.toggle('ok',!!ok);clearTimeout(msgT);if(ok) msgT=setTimeout(()=>{if(e.classList.contains('ok')) e.textContent=''},2600)}
 function panelView(v){for(const id of ['panelSet','panelLogin','panelMain']) $('#'+id).hidden=id!==v}
-function closePanel(){panelBox.hidden=true;panelPass='';$$('#panel input').forEach(i=>i.value='');panelMsg('')}
+function closePanel(){
+  panelBox.hidden=true;panelPass='';panelData=null;panelEdit=null;
+  $$('#panel input').forEach(i=>{if(i.type==='password') i.value=''});panelMsg('');
+  if(typeof ambPreview==='function') ambPreview(null,null);
+}
 async function openPanel(){
   if(!member) return;
   closePanel();panelBox.hidden=false;panelView('');panelMsg('Bakılıyor…');
@@ -1885,27 +2435,190 @@ async function openPanel(){
     panelMsg('');
     if(!d.eslesmis){panelMsg(PERR.koy_yok);return}
     panelView(d.sifre_var?'panelLogin':'panelSet');
+    setTimeout(()=>$(d.sifre_var?'#panelPassIn':'#panelNew').focus(),50);
   }catch(e){panelMsg('Bağlantı yok.')}
 }
-async function panelDo(islem,slot,deger){
+async function panelDo(islem,veri,okMsg){
   panelMsg('');
+  const body=Object.assign({gun:panelDay},veri||{});
   try{
-    const r=await rpc('panel_islem',{p_sifre:panelPass,p_islem:islem,p_day:today(),p_slot:slot||null,p_deger:deger===undefined?null:deger});
-    if(r.error){panelMsg(PERR[r.error]||r.error);if(r.error==='yanlis'||r.error==='kilitli'){panelPass='';panelView('panelLogin')}return}
-    panelView('panelMain');renderPanel(r.kisiler);seq++;sync();
-  }catch(e){panelMsg('Bağlantı yok.')}
+    const r=await rpc('panel_yonet',{p_sifre:panelPass,p_islem:islem,p_veri:body});
+    if(r.error){panelMsg(PERR[r.error]||r.error);if(r.error==='yanlis'||r.error==='kilitli'){panelPass='';panelView('panelLogin')}return null}
+    if(islem==='disa_aktar') return r;
+    panelData=r;panelView('panelMain');renderAdmin();
+    if(okMsg) panelMsg(okMsg,true);
+    if(islem!=='bak'&&islem!=='gun'){history=null;seq++;Promise.resolve(sync()).then(()=>{if(!panelBox.hidden&&panelData) renderAdmin()})}
+    return r;
+  }catch(e){panelMsg('Bağlantı yok.');return null}
 }
-function renderPanel(people){
-  $('#panelPeople').innerHTML=people.map(p=>`<div class="pp" data-slot="${p.slot}">
-    <div class="pp-top"><input class="pp-name" maxlength="14" value="${esc(p.isim)}" aria-label="İsim"><button type="button" data-act="isim">Kaydet</button></div>
-    <div class="pp-cups"><button type="button" data-act="cikar" aria-label="Bir bardak çıkar">−</button><b>${p.bardak} bardak</b><button type="button" data-act="ekle" aria-label="Bir bardak ekle">+</button><button type="button" data-act="sifirla">Sıfırla</button></div></div>`).join('');
+function shiftDay(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ds(d)}
+function who(slot){const u=panelData.uyeler.find(x=>x.slot===slot);return (u&&u.isim)||(slot==='me'?'Soldaki samur':'Fiyonklu samur')}
+function slotOpts(sel){return ['me','partner'].map(s=>`<option value="${s}"${s===sel?' selected':''}>${esc(who(s))}</option>`).join('')}
+function kindOpts(sel){return Object.keys(KIND).map(k=>`<option value="${k}"${k===sel?' selected':''}>${KIND[k][0]} ${KIND[k][1]}</option>`).join('')}
+
+function renderAdmin(){
+  const D=panelData;if(!D) return;
+  $$('#admTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===panelTab));
+  $$('#panelMain section').forEach(s=>s.hidden=s.dataset.tab!==panelTab);
+  const goal=(D.ayar&&D.ayar.hedef)||8;
+  const t=D.toplam||{};
+  // Özet
+  const bugun=D.gunler.find(g=>g.gun===today())||{me:0,partner:0};
+  $('#admOzet').innerHTML=`
+    <div class="adm-stats">
+      <div class="st" style="--c:#59c0d1"><b>${t.bardak||0}</b><span>toplam bardak</span></div>
+      <div class="st" style="--c:#f39882"><b>${D.kavusma||0}</b><span>kavuşma</span></div>
+      <div class="st" style="--c:#a597ea"><b>${t.not||0}</b><span>not</span></div>
+      <div class="st" style="--c:#8fcf8a"><b>${t.sicratma||0}</b><span>sıçratma</span></div>
+      <div class="st" style="--c:#f2b84b"><b>${t.gun||0}</b><span>kayıtlı gün</span></div>
+      <div class="st" style="--c:#7aa8f0"><b>${goal}</b><span>günlük hedef</span></div>
+    </div>
+    <h4>Bugün</h4>
+    ${['me','partner'].map(s=>`<div class="adm-bar"><span>${esc(who(s))}</span><i><em style="width:${Math.min(100,bugun[s]/goal*100)}%;background:${TAGC[s]}"></em></i><b>${bugun[s]}/${goal}</b></div>`).join('')}
+    ${D.kod?`<div class="adm-code">Yeni telefon bu kodla katılır: <b>${esc(D.kod)}</b></div>`:''}
+    <p class="adm-hint">Koy ${new Date(D.kuruldu).toLocaleDateString('tr-TR')} tarihinde kuruldu. Değişiklikler iki telefona da gider.</p>`;
+  // Günler ve olaylar
+  const g=D.gunler.find(x=>x.gun===D.gun)||{me:0,partner:0,sicratma:0,not:0,kavustu:false};
+  $('#admDayLbl').textContent=fmtDate(D.gun)+(D.gun===today()?' · bugün':'');
+  $('#admDay').value=D.gun;
+  $('#admDaySum').innerHTML=['me','partner'].map(s=>`<div class="adm-cnt" data-slot="${s}"><span class="dot" style="background:${TAGC[s]}"></span><span class="nm">${esc(who(s))}</span>
+      <button type="button" data-act="cikar" aria-label="Bir bardak çıkar">−</button><b>${g[s]} 💧</b><button type="button" data-act="ekle" aria-label="Bir bardak ekle">+</button></div>`).join('')
+    +`<div class="adm-flags">${g.kavustu?'💞 Bu gün kavuştular':'Bu gün kavuşma yok'} · 💦 ${g.sicratma} · 💌 ${g.not}</div>`;
+  const ev=D.olaylar||[];
+  $('#admEvents').innerHTML=ev.length?ev.slice().reverse().map(o=>panelEdit===o.id?`
+    <div class="ev edit" data-id="${o.id}">
+      <div class="ev-grid"><select class="e-slot">${slotOpts(o.slot)}</select><select class="e-kind">${kindOpts(o.tur)}</select><input class="e-day" type="date" value="${D.gun}"></div>
+      <input class="e-text" maxlength="90" placeholder="Not yazısı" value="${esc(o.metin||'')}"${o.tur==='note'?'':' hidden'}>
+      <div class="ev-act"><button type="button" data-act="kaydet" class="go">Kaydet</button><button type="button" data-act="vazgec">Vazgeç</button></div>
+    </div>`:`
+    <div class="ev" data-id="${o.id}"><span class="ev-ic">${KIND[o.tur][0]}</span>
+      <div class="ev-tx"><b style="color:${o.slot==='me'?'#c8573f':'#6a55c4'}">${esc(who(o.slot))}</b> · ${KIND[o.tur][1]}${o.metin?`<div class="ev-note">“${esc(o.metin)}”</div>`:''}</div>
+      <span class="ev-t">${o.saat}</span><button type="button" data-act="duzenle" aria-label="Düzenle">✏️</button><button type="button" data-act="sil" aria-label="Sil">🗑️</button></div>`).join('')
+    :'<p class="adm-hint">Bu gün hiç kayıt yok.</p>';
+  $('#admAddSlot').innerHTML=slotOpts($('#admAddSlot').value||state.active);
+  $('#admDays').innerHTML=D.gunler.length?D.gunler.map(x=>`<button type="button" data-gun="${x.gun}" class="${x.gun===D.gun?'on':''}">${fmtDate(x.gun)}<small>${x.me}+${x.partner} 💧${x.kavustu?' 💞':''}${x.not?' 💌':''}</small></button>`).join(''):'<p class="adm-hint">Henüz kayıtlı gün yok.</p>';
+  // Samurlar
+  $('#admMembers').innerHTML=['me','partner'].map(s=>{
+    const u=D.uyeler.find(x=>x.slot===s);
+    if(!u) return `<div class="pp"><b>${s==='me'?'Soldaki samur':'Fiyonklu samur'}</b><p class="adm-hint">Telefon bağlı değil.${D.kod?' Yeni telefon <b>'+esc(D.kod)+'</b> koduyla katılır.':''}</p></div>`;
+    return `<div class="pp" data-slot="${s}">
+      <div class="pp-head"><span class="dot" style="background:${TAGC[s]}"></span><b>${s==='me'?'Soldaki samur':'Fiyonklu samur'}</b>${s===state.active?'<em>bu telefon</em>':''}</div>
+      <div class="pp-top"><input class="pp-name" maxlength="14" value="${esc(u.isim)}" aria-label="İsim" placeholder="İsim"><button type="button" data-act="isim">Kaydet</button></div>
+      <div class="hat-pick">${HATS.map(h=>`<button type="button" data-act="sapka" data-hat="${h.id}" class="${u.sapka===h.id?'on':''}" title="${h.name}"><svg viewBox="-34 -30 68 40" width="44" height="28">${hatSVG(h.id)||'<text x="0" y="0" font-size="14" text-anchor="middle">—</text>'}</svg><small>${h.name}</small></button>`).join('')}</div>
+      <p class="adm-hint">Katıldı: ${new Date(u.katildi).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</p>
+      ${s!==state.active?`<button type="button" class="adm-warn" data-act="cikar">📵 Telefonu değişti: bağlantıyı kopar</button>`:''}
+    </div>`}).join('');
+  // Ambiyans
+  renderAmb();
+  // Ayarlar
+  $('#admGoal').textContent=goal;
 }
-$('#panelPeople').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b) return;
-  const box=b.closest('.pp'),act=b.dataset.act;
-  if(act==='sifirla'&&!confirm('Bugünün bardakları sıfırlansın mı?')) return;
-  panelDo(act,box.dataset.slot,act==='isim'?box.querySelector('.pp-name').value:undefined);
+function renderAmb(){
+  if(typeof AMB==='undefined'||!AMB) return;
+  const D=panelData,ay=(D&&D.ayar)||{};
+  const s=sceneTime(),w=weatherNow();
+  const hm=v=>{v=((v%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.floor(v%60)).padStart(2,'0')};
+  $('#ambInfo').innerHTML=`<div><span>Saat</span><b>${$('#clkT').textContent}</b><small>${AMB.timeSrc==='cihaz'?'cihaz saati (servis yanıt vermedi)':AMB.timeSrc+' servisinden'}</small></div>
+    <div><span>Konum</span><b>${esc(AMB.loc.ad||'—')}</b><small>${AMB.loc.kaynak==='konum'?'telefonun konumu':'varsayılan (konum izni yok)'}</small></div>
+    <div><span>Hava</span><b>${AMB.wx?AMB.wx.ic+' '+AMB.wx.ad:'—'}${AMB.temp!==null?' · '+AMB.temp+'°':''}</b><small>Open-Meteo</small></div>
+    <div><span>Güneş</span><b>🌅 ${hm(s.sr)} · 🌇 ${hm(s.ss)}</b><small>doğuş · batış</small></div>`;
+  const cur=AMB.prev.saat!==null?AMB.prev.saat:(ay.saat!==undefined?ay.saat:null);
+  const sl=$('#ambSlider');
+  if(document.activeElement!==sl) sl.value=cur!==null?cur:(localMinutes().min/60);
+  $('#ambHour').textContent=(cur!==null?hm(cur*60):'Gerçek saat')+' · '+dayPart(s.m,s.sr,s.ss).join(' ');
+  const hv=AMB.prev.hava||ay.hava||'oto';
+  $('#ambWx').innerHTML=HAVA.map(([k,l])=>`<button type="button" data-hava="${k}" class="${hv===k?'on':''}">${l}</button>`).join('');
+  $('#ambState').innerHTML=(ay.saat!==undefined||ay.hava)?`İki telefonda zorlanan: <b>${ay.saat!==undefined?hm(ay.saat*60):'gerçek saat'}</b>, <b>${ay.hava?WX[ay.hava].ad:'gerçek hava'}</b>`:'İki telefon da gerçek saat ve havayı gösteriyor.';
+  $('#ambDirty').hidden=AMB.prev.saat===null&&!AMB.prev.hava;
+}
+
+/* ---------- olaylar ---------- */
+$('#admTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;panelTab=b.dataset.tab;panelEdit=null;panelMsg('');renderAdmin()});
+function goDay(d){if(!d) return;panelDay=d;panelEdit=null;panelDo('gun')}
+$('#admPrev').addEventListener('click',()=>goDay(shiftDay(panelDay,-1)));
+$('#admNext').addEventListener('click',()=>goDay(shiftDay(panelDay,1)));
+$('#admToday').addEventListener('click',()=>goDay(today()));
+$('#admDay').addEventListener('change',e=>goDay(e.target.value));
+$('#admDays').addEventListener('click',e=>{const b=e.target.closest('button');if(b) goDay(b.dataset.gun)});
+$('#admDaySum').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;const slot=b.closest('.adm-cnt').dataset.slot;
+  if(b.dataset.act==='ekle') panelDo('olay_ekle',{slot,tur:'cup',adet:1});
+  else{const last=(panelData.olaylar||[]).filter(o=>o.slot===slot&&o.tur==='cup').pop();if(last) panelDo('olay_sil',{id:last.id})}
 });
+$('#admEvents').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;const row=b.closest('.ev'),id=row.dataset.id,act=b.dataset.act;
+  if(act==='sil'){if(confirm('Bu kayıt silinsin mi?')) panelDo('olay_sil',{id},'Silindi.')}
+  else if(act==='duzenle'){panelEdit=id;renderAdmin()}
+  else if(act==='vazgec'){panelEdit=null;renderAdmin()}
+  else if(act==='kaydet'){
+    const v={id,slot:row.querySelector('.e-slot').value,tur:row.querySelector('.e-kind').value,yeni_gun:row.querySelector('.e-day').value};
+    if(v.tur==='note') v.metin=row.querySelector('.e-text').value;
+    panelEdit=null;panelDo('olay_duzenle',v,'Kaydedildi.');
+  }
+});
+$('#admEvents').addEventListener('change',e=>{if(e.target.classList.contains('e-kind')) e.target.closest('.ev').querySelector('.e-text').hidden=e.target.value!=='note'});
+function syncAddForm(){const k=$('#admAddKind').value;$('#admAddText').hidden=k!=='note';$('#admAddN').hidden=k==='note'}
+$('#admAddKind').addEventListener('change',syncAddForm);
+$('#admAdd').addEventListener('click',()=>{
+  const tur=$('#admAddKind').value,v={slot:$('#admAddSlot').value,tur};
+  if(tur==='note') v.metin=$('#admAddText').value;else v.adet=+$('#admAddN').value||1;
+  panelDo('olay_ekle',v,'Eklendi.').then(r=>{if(r) $('#admAddText').value=''});
+});
+$('#admClearDay').addEventListener('click',()=>{if(confirm(fmtDate(panelDay)+' gününün bütün kayıtları silinsin mi?')) panelDo('gun_sil',{},'Gün temizlendi.')});
+
+/* ---------- samurlar ---------- */
+$('#admMembers').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;const box=b.closest('.pp'),slot=box.dataset.slot;
+  if(b.dataset.act==='isim') panelDo('uye',{slot,isim:box.querySelector('.pp-name').value},'İsim kaydedildi.');
+  else if(b.dataset.act==='sapka') panelDo('uye',{slot,sapka:b.dataset.hat},'Şapka değişti.');
+  else if(b.dataset.act==='cikar'&&confirm('Bu samurun telefon bağlantısı kopsun mu? Geçmişi koyda kalır; yeni telefon, çıkacak kodla aynı samur olarak katılır.')) panelDo('uye_cikar',{slot},'Bağlantı koptu. Yeni kod hazır.');
+});
+$('#admSwap').addEventListener('click',()=>{if(confirm('İki samur yer değiştirsin mi? Bütün bardaklar ve notlar da onlarla birlikte yer değiştirir.')) panelDo('taraf_degis',{},'Samurlar yer değiştirdi.')});
+
+/* ---------- ambiyans ---------- */
+$('#ambSlider').addEventListener('input',e=>{ambPreview(+e.target.value);renderAmb()});
+// hazır anlar gün doğumu ve batımına göre: kışın da yazın da doğru görünsün
+function presetHour(p){const s=sceneTime();return ({safak:s.sr-5,sabah:s.sr+100,ogle:(s.sr+s.ss)/2,aksam:s.ss-55,gece:s.ss+240})[p]/60%24}
+$$('#ambPresets button').forEach(b=>b.addEventListener('click',()=>{ambPreview(b.dataset.p==='oto'?null:+presetHour(b.dataset.p).toFixed(2));renderAmb()}));
+$('#ambWx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;ambPreview(undefined,b.dataset.hava==='oto'?null:b.dataset.hava);renderAmb()});
+$('#ambSave').addEventListener('click',async()=>{
+  const ay=panelData.ayar||{};
+  const saat=AMB.prev.saat!==null?AMB.prev.saat:(ay.saat!==undefined?ay.saat:'oto');
+  const hava=AMB.prev.hava||ay.hava||'oto';
+  const r=await panelDo('ayar',{saat,hava},'İki telefona uygulandı.');
+  if(r){ambSetOverride(r.ayar.saat,r.ayar.hava);ambPreview(null,null);renderAmb()}
+});
+$('#ambAuto').addEventListener('click',async()=>{
+  const r=await panelDo('ayar',{saat:'oto',hava:'oto'},'Gerçek saat ve havaya dönüldü.');
+  if(r){ambSetOverride(null,null);ambPreview(null,null);renderAmb()}
+});
+$('#ambReset').addEventListener('click',()=>{ambPreview(null,null);renderAmb()});
+setInterval(()=>{if(!panelBox.hidden&&panelTab==='amb'&&panelData) renderAmb()},5000);
+
+/* ---------- ayarlar ---------- */
+$('#admGoalMinus').addEventListener('click',()=>{const g=+$('#admGoal').textContent;if(g>3) panelDo('ayar',{hedef:g-1},'Hedef: '+(g-1)+' bardak.')});
+$('#admGoalPlus').addEventListener('click',()=>{const g=+$('#admGoal').textContent;if(g<20) panelDo('ayar',{hedef:g+1},'Hedef: '+(g+1)+' bardak.')});
+$('#admPassBtn').addEventListener('click',async()=>{
+  const a=$('#admPass1').value,b=$('#admPass2').value;
+  if(a.length<6){panelMsg(PERR.kisa);return}
+  if(a!==b){panelMsg('İki şifre aynı değil.');return}
+  const r=await panelDo('sifre_degis',{yeni:a},'Şifre değişti.');
+  if(r){panelPass=a;$('#admPass1').value=$('#admPass2').value=''}
+});
+$('#admExport').addEventListener('click',async()=>{
+  const r=await panelDo('disa_aktar');if(!r) return;
+  const blob=new Blob([JSON.stringify({koy:'Samur Koyu',alindi:new Date().toISOString(),uyeler:panelData.uyeler,ayar:panelData.ayar,olaylar:r.olaylar},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='samur-koyu-yedek-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);panelMsg(r.olaylar.length+' kayıt indirildi.',true);
+});
+$('#admWipe').addEventListener('click',()=>{
+  const t=prompt('Bütün bardaklar, notlar ve kavuşmalar silinecek. Geri dönüşü yok.\nOnaylamak için SIFIRLA yaz:');
+  if(t===null) return;
+  if(t.trim().toUpperCase()!=='SIFIRLA'){panelMsg(PERR.onay);return}
+  panelDo('koy_sifirla',{onay:'SIFIRLA'},'Koy sıfırlandı.');
+});
+
+/* ---------- giriş ---------- */
 $('#panelSetBtn').addEventListener('click',async()=>{
   const a=$('#panelNew').value,b=$('#panelNew2').value;
   if(a.length<6){panelMsg(PERR.kisa);return}
@@ -1913,10 +2626,10 @@ $('#panelSetBtn').addEventListener('click',async()=>{
   try{
     const r=await rpc('panel_sifre_kur',{p_sifre:a});
     if(r.error){panelMsg(PERR[r.error]||r.error);return}
-    panelPass=a;$('#panelNew').value=$('#panelNew2').value='';panelDo('bak');
+    panelPass=a;$('#panelNew').value=$('#panelNew2').value='';panelDay=today();panelTab='ozet';panelDo('bak');
   }catch(e){panelMsg('Bağlantı yok.')}
 });
-$('#panelLoginBtn').addEventListener('click',()=>{panelPass=$('#panelPassIn').value;$('#panelPassIn').value='';panelDo('bak')});
+$('#panelLoginBtn').addEventListener('click',()=>{panelPass=$('#panelPassIn').value;$('#panelPassIn').value='';panelDay=today();panelTab='ozet';panelDo('bak')});
 $('#panelPassIn').addEventListener('keydown',e=>{if(e.key==='Enter') $('#panelLoginBtn').click()});
 $('#panelClose').addEventListener('click',closePanel);
 let taps=[];
