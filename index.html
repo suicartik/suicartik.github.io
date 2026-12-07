@@ -601,6 +601,12 @@ textarea:focus{border-color:#a8dbe4}
 .amb-row .soft-btn{flex:1}
 .adm-step{display:flex;align-items:center;justify-content:center;gap:16px}
 .adm-step b{font-size:30px;font-weight:900;min-width:48px;text-align:center}
+.set-row{display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:7px;border-radius:16px;background:#fff;border:1.5px solid #f0e3d6}
+.set-row .lbl{flex:1;min-width:0;font-size:13px;font-weight:800}
+.set-row .lbl small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:2px}
+.set-row .val{min-width:58px;text-align:center;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+.set-row button{width:36px;height:34px;border:0;border-radius:11px;background:#f3e8dd;font-size:18px;font-weight:900;color:var(--ink)}
+.set-row.goal{background:color-mix(in srgb,var(--c) 12%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff)}
 </style>
 </head>
 <body>
@@ -914,9 +920,10 @@ textarea:focus{border-color:#a8dbe4}
       </section>
 
       <section data-tab="ayar">
-        <h4>Günlük hedef (kişi başı bardak)</h4>
-        <div class="adm-step"><button type="button" id="admGoalMinus" aria-label="Azalt">−</button><b id="admGoal">8</b><button type="button" id="admGoalPlus" aria-label="Artır">+</button></div>
-        <p class="adm-hint">İkinizin toplamı hedefin iki katına varınca o gece kavuşursunuz. Geçmiş günler de yeni hedefe göre sayılır.</p>
+        <h4>Günlük hedefler</h4>
+        <div id="admSet"></div>
+        <button type="button" class="primary" id="admSetSave">Ayarları kaydet</button>
+        <p class="adm-hint">Hedef ve telafi değişikliği bugünden başlar; geçmiş günler kendi günündeki hedefle kalır.</p>
         <h4>Panel şifresini değiştir</h4>
         <input id="admPass1" type="password" autocomplete="new-password" placeholder="Yeni şifre" aria-label="Yeni şifre">
         <input id="admPass2" type="password" autocomplete="new-password" placeholder="Yeni şifre tekrar" aria-label="Yeni şifre tekrar">
@@ -1044,11 +1051,12 @@ const $$=s=>Array.from(document.querySelectorAll(s));
 const app=$('#app');
 
 /* ================= Sabitler ================= */
-let GOAL=8;               // kişi başı "rahat" hedef
+let GOAL=8;let HEDEF={me:8,partner:8,telafi:1.5};let SPLASH_MAX=2;   // kişi başı hedef, telafi oranı: panelden
+function goalOf(w){return HEDEF[w]||8}               // kişi başı "rahat" hedef
 const LOW=610, HIGH=480;    // su seviyesi (sığ -> dolu)
 const OS=.97;               // samur boyu
 const SEAT={me:{x:74,y:456},partner:{x:326,y:456}};
-const POUR_MS=900;          // basılı tutunca her 0.9 sn = 1 bardak
+let POUR_MS=900;          // basılı tutunca her 0.9 sn = 1 bardak
 const KEY='samurKoyu.canli.v1';
 const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -1122,9 +1130,9 @@ function rollover(){
 }
 rollover();
 function progress(){
-  const cap=GOAL*1.5; // biri yoğunsa diğeri açığın bir kısmını kapatabilir
-  const t=Math.min(state.cups.me,cap)+Math.min(state.cups.partner,cap);
-  return Math.min(1,t/(GOAL*2));
+  // biri yoğunsa diğeri açığın bir kısmını kapatabilir (telafi oranı kadar)
+  const t=Math.min(state.cups.me,HEDEF.me*HEDEF.telafi)+Math.min(state.cups.partner,HEDEF.partner*HEDEF.telafi);
+  return Math.min(1,t/(HEDEF.me+HEDEF.partner));
 }
 function nm(w){return state.names[w]||(w==='me'?'Ben':'Sevgilim')}
 // "Ben", "Sen", "Sevgilim" gibi hitaplar cümleye isim diye konursa Türkçesi bozulur; bunlarda kişiye göre sözcük kullanılır
@@ -1594,7 +1602,7 @@ function updateSpeech(){
 function nudge(){
   toast('Su sıçratma yakında iki telefona bağlanacak 💦');return;
   const me=state.active,o=other(me);
-  if(state.splashes[me]>=2){toast('Bugünlük iki sıçratma hakkını kullandın 💛 Yarın yine!');otterSay(me,'Yarın yine sıçratırız 😌');return}
+  if(state.splashes[me]>=SPLASH_MAX){toast('Bugünlük sıçratma hakkını kullandın 💛 Yarın yine!');otterSay(me,'Yarın yine sıçratırız 😌');return}
   state.splashes[me]++;save();renderSplashDots();
   const a=view[me],b=view[o];const sx=a.x,sy=a.y-(a.pose==='back'?20:50),tx=b.x,ty=b.y-(b.pose==='back'?20:60);
   const a1=otterEl[me].querySelector('.anim');a1.classList.remove('do-wiggle');void a1.getBoundingClientRect();a1.classList.add('do-wiggle');
@@ -1655,7 +1663,7 @@ let lastStatus='';
 // iki tarafın bugünkü sayısı yan yana; sıralama ya da "geridesin" gibi bir karşılaştırma cümlesi yok
 function renderCups(){
   const me=state.active,o=other(me);
-  for(const [id,w] of [['#myCups',me],['#otherCups',o]]){const b=$(id);b.textContent=(state.cups[w]||0)+' / '+GOAL;b.style.color=w==='me'?'#c8573f':'#6a55c4'}
+  for(const [id,w] of [['#myCups',me],['#otherCups',o]]){const b=$(id);b.textContent=(state.cups[w]||0)+' / '+goalOf(w);b.style.color=w==='me'?'#c8573f':'#6a55c4'}
   $('#otherName').textContent=lover(o,true);
   const u=$('#undoBtn');if(u) u.hidden=!state.cups[me];
 }
@@ -1877,11 +1885,25 @@ async function allCups(since){
     out.push(...page);if(page.length<1000) return out;
   }
 }
+// bir günün hedefi: ayar.hedefler içinde gun <= o gün olan son kayıt (sunucudaki kuralla aynı)
+let koyAyar=jget('samurKoyu.canli.ayar',{});   // son bilinen ayar: açılışta 8 görünüp sonra değişmesin
+function dayGoal(day){
+  let g={me:8,partner:8,telafi:1.5};
+  for(const e of (koyAyar.hedefler||[])) if(e.gun<=day) g={me:+e.me,partner:+e.partner,telafi:+e.telafi};
+  return g;
+}
 function reunionDays(rows){
   const days={};
   for(const r of rows){const d=days[r.day]||(days[r.day]={me:0,partner:0});d[r.slot]++}
-  const cap=GOAL*1.5;
-  return Object.keys(days).filter(k=>Math.min(days[k].me,cap)+Math.min(days[k].partner,cap)>=GOAL*2);
+  // her gün kendi gününün hedefiyle sayılır: sonradan değişen hedef geçmişi bozmaz
+  return Object.keys(days).filter(k=>{const g=dayGoal(k);return Math.min(days[k].me,g.me*g.telafi)+Math.min(days[k].partner,g.partner*g.telafi)>=g.me+g.partner});
+}
+function applySettings(){
+  const g=dayGoal(today()),old=JSON.stringify(HEDEF);
+  HEDEF=g;GOAL=g[state.active]||8;
+  POUR_MS=Math.round((+koyAyar.dokme_sn||0.9)*1000);
+  SPLASH_MAX=koyAyar.sicratma_hak===undefined?2:+koyAyar.sicratma_hak;
+  if(JSON.stringify(HEDEF)!==old){lastStatus='';renderCups()}
 }
 async function sync(){
   if(syncing||!session) return;syncing=true;
@@ -1893,7 +1915,7 @@ async function sync(){
     const koy=(await api('/rest/v1/koy?select=code,ayar'))[0]||{};
     // panel ayarları: hedef, ambiyans; panel bir şey değiştirdiyse geçmiş yeniden okunur
     const ayar=koy.ayar||{};
-    if(ayar.hedef&&ayar.hedef!==GOAL){GOAL=ayar.hedef;lastStatus=''}
+    koyAyar=ayar;jset('samurKoyu.canli.ayar',ayar);applySettings();
     if(typeof ambSetOverride==='function'&&AMB) ambSetOverride(ayar.saat,ayar.hava);
     if(koySurum!==null&&ayar.surum!==koySurum) history=null;
     koySurum=ayar.surum===undefined?0:ayar.surum;
@@ -2010,7 +2032,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&member) s
 window.addEventListener('online',()=>{if(member) sync()});
 
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone) $('#pairHome').hidden=false;
-if(member){state.active=member.slot;renderTags();renderLink();startLive()}
+if(member){state.active=member.slot;applySettings();renderTags();renderLink();startLive()}
 else if(session){startLive()}
 else showPairing();
 
@@ -2415,7 +2437,7 @@ let panelPass='',panelData=null,panelDay=today(),panelTab='ozet',panelEdit=null;
 const PERR={yanlis:'Şifre yanlış.',kilitli:'Çok fazla yanlış deneme. 15 dakika sonra dene.',kisa:'Şifre en az 6 karakter olmalı.',
   zaten_var:'Şifre zaten belirlenmiş.',koy_yok:'Panel, iki telefon eşleşince açılır.',cok:'Bir günde en çok 200 kayıt olabilir.',sifre_yok:'Önce şifre belirlenmeli.',
   samur_yok:'O samurun telefonu bağlı değil.',not_bos:'Not boş olamaz.',olay_yok:'Kayıt bulunamadı.',tek_uye:'Koyda zaten tek telefon var.',
-  kendin:'Kendi telefonunun bağlantısını buradan koparamazsın.',hedef:'Hedef 3 ile 20 arasında olmalı.',onay:'Onay yazısı yanlış.',tur:'Geçersiz tür.',sapka:'Geçersiz şapka.'};
+  kendin:'Kendi telefonunun bağlantısını buradan koparamazsın.',hedef:'Hedef 1 ile 30 bardak arasında olmalı.',telafi:'Telafi oranı 1,0 ile 2,0 arasında olmalı.',dokme:'Dökme hızı 0,3 ile 3 saniye arasında olmalı.',bardak_ml:'Bardak 50 ile 1000 ml arasında olmalı.',sicratma_hak:'Sıçratma hakkı 0 ile 10 arasında olmalı.',onay:'Onay yazısı yanlış.',tur:'Geçersiz tür.',sapka:'Geçersiz şapka.'};
 const KIND={cup:['💧','Bardak'],splash:['💦','Sıçratma'],note:['💌','Not']};
 const HAVA=[['oto','🔄 Gerçek'],['acik','☀️ Açık'],['bulut','⛅ Bulutlu'],['kapali','☁️ Kapalı'],['yagmur','🌧️ Yağmur'],['kar','🌨️ Kar'],['sis','🌫️ Sis'],['firtina','⛈️ Fırtına']];
 const rpc=(ad,body)=>api('/rest/v1/rpc/'+ad,{method:'POST',body:body||{}});
@@ -2423,7 +2445,7 @@ let msgT=null;
 function panelMsg(m,ok){const e=$('#panelErr');e.textContent=m||'';e.classList.toggle('ok',!!ok);clearTimeout(msgT);if(ok) msgT=setTimeout(()=>{if(e.classList.contains('ok')) e.textContent=''},2600)}
 function panelView(v){for(const id of ['panelSet','panelLogin','panelMain']) $('#'+id).hidden=id!==v}
 function closePanel(){
-  panelBox.hidden=true;panelPass='';panelData=null;panelEdit=null;
+  panelBox.hidden=true;panelPass='';panelData=null;panelEdit=null;setDraft=null;
   $$('#panel input').forEach(i=>{if(i.type==='password') i.value=''});panelMsg('');
   if(typeof ambPreview==='function') ambPreview(null,null);
 }
@@ -2460,7 +2482,7 @@ function renderAdmin(){
   const D=panelData;if(!D) return;
   $$('#admTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===panelTab));
   $$('#panelMain section').forEach(s=>s.hidden=s.dataset.tab!==panelTab);
-  const goal=(D.ayar&&D.ayar.hedef)||8;
+  const bh=D.bugun_hedef||{me:8,partner:8},ml=(D.ayar&&D.ayar.bardak_ml)||250;
   const t=D.toplam||{};
   // Özet
   const bugun=D.gunler.find(g=>g.gun===today())||{me:0,partner:0};
@@ -2471,10 +2493,11 @@ function renderAdmin(){
       <div class="st" style="--c:#a597ea"><b>${t.not||0}</b><span>not</span></div>
       <div class="st" style="--c:#8fcf8a"><b>${t.sicratma||0}</b><span>sıçratma</span></div>
       <div class="st" style="--c:#f2b84b"><b>${t.gun||0}</b><span>kayıtlı gün</span></div>
-      <div class="st" style="--c:#7aa8f0"><b>${goal}</b><span>günlük hedef</span></div>
+      <div class="st" style="--c:#7aa8f0"><b>${bh.me} · ${bh.partner}</b><span>günlük hedef</span></div>
+      <div class="st" style="--c:#4fb3d9"><b>${(((bugun.me||0)+(bugun.partner||0))*ml/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})} L</b><span>bugün içilen</span></div>
     </div>
     <h4>Bugün</h4>
-    ${['me','partner'].map(s=>`<div class="adm-bar"><span>${esc(who(s))}</span><i><em style="width:${Math.min(100,bugun[s]/goal*100)}%;background:${TAGC[s]}"></em></i><b>${bugun[s]}/${goal}</b></div>`).join('')}
+    ${['me','partner'].map(s=>`<div class="adm-bar"><span>${esc(who(s))}</span><i><em style="width:${Math.min(100,bugun[s]/bh[s]*100)}%;background:${TAGC[s]}"></em></i><b>${bugun[s]}/${bh[s]}</b></div>`).join('')}
     ${D.kod?`<div class="adm-code">Yeni telefon bu kodla katılır: <b>${esc(D.kod)}</b></div>`:''}
     <p class="adm-hint">Koy ${new Date(D.kuruldu).toLocaleDateString('tr-TR')} tarihinde kuruldu. Değişiklikler iki telefona da gider.</p>`;
   // Günler ve olaylar
@@ -2482,7 +2505,7 @@ function renderAdmin(){
   $('#admDayLbl').textContent=fmtDate(D.gun)+(D.gun===today()?' · bugün':'');
   $('#admDay').value=D.gun;
   $('#admDaySum').innerHTML=['me','partner'].map(s=>`<div class="adm-cnt" data-slot="${s}"><span class="dot" style="background:${TAGC[s]}"></span><span class="nm">${esc(who(s))}</span>
-      <button type="button" data-act="cikar" aria-label="Bir bardak çıkar">−</button><b>${g[s]} 💧</b><button type="button" data-act="ekle" aria-label="Bir bardak ekle">+</button></div>`).join('')
+      <button type="button" data-act="cikar" aria-label="Bir bardak çıkar">−</button><b>${g[s]} / ${(D.gun_hedef||{})[s]||8} 💧</b><button type="button" data-act="ekle" aria-label="Bir bardak ekle">+</button></div>`).join('')
     +`<div class="adm-flags">${g.kavustu?'💞 Bu gün kavuştular':'Bu gün kavuşma yok'} · 💦 ${g.sicratma} · 💌 ${g.not}</div>`;
   const ev=D.olaylar||[];
   $('#admEvents').innerHTML=ev.length?ev.slice().reverse().map(o=>panelEdit===o.id?`
@@ -2510,8 +2533,9 @@ function renderAdmin(){
     </div>`}).join('');
   // Ambiyans
   renderAmb();
-  // Ayarlar
-  $('#admGoal').textContent=goal;
+  // Ayarlar: değerler düzenlenirken yeniden çizip kaybetmesin
+  if(!setDraft) setDraft={me:bh.me,partner:bh.partner,telafi:+bh.telafi||1.5,dokme_sn:+(D.ayar.dokme_sn||0.9),bardak_ml:+(D.ayar.bardak_ml||250),sicratma_hak:D.ayar.sicratma_hak===undefined?2:+D.ayar.sicratma_hak};
+  renderSet();
 }
 function renderAmb(){
   if(typeof AMB==='undefined'||!AMB) return;
@@ -2596,8 +2620,30 @@ $('#ambReset').addEventListener('click',()=>{ambPreview(null,null);renderAmb()})
 setInterval(()=>{if(!panelBox.hidden&&panelTab==='amb'&&panelData) renderAmb()},5000);
 
 /* ---------- ayarlar ---------- */
-$('#admGoalMinus').addEventListener('click',()=>{const g=+$('#admGoal').textContent;if(g>3) panelDo('ayar',{hedef:g-1},'Hedef: '+(g-1)+' bardak.')});
-$('#admGoalPlus').addEventListener('click',()=>{const g=+$('#admGoal').textContent;if(g<20) panelDo('ayar',{hedef:g+1},'Hedef: '+(g+1)+' bardak.')});
+let setDraft=null;
+const SETS=[
+  {k:'me',goal:1,min:1,max:30,step:1},{k:'partner',goal:1,min:1,max:30,step:1},
+  {k:'telafi',ad:'Telafi oranı',not:'Biri fazla içerse öbürünün açığını ne kadar kapatabilir (1,0 = hiç)',min:1,max:2,step:.1,f:v=>'×'+v.toFixed(1).replace('.',',')},
+  {k:'dokme_sn',ad:'Basılı tutma hızı',not:'Kaç saniyede bir bardak dolar',min:.3,max:3,step:.1,f:v=>v.toFixed(1).replace('.',',')+' sn'},
+  {k:'bardak_ml',ad:'Bardak boyu',not:'Bugün içilen litre buna göre hesaplanır',min:50,max:1000,step:50,f:v=>v+' ml'},
+  {k:'sicratma_hak',ad:'Günlük sıçratma hakkı',not:'Kişi başı, her gün yenilenir',min:0,max:10,step:1,f:v=>String(v)}
+];
+function renderSet(){
+  const d=setDraft;if(!d) return;
+  $('#admSet').innerHTML=SETS.map(s=>{
+    const v=d[s.k],lbl=s.goal?`<span class="dot" style="background:${TAGC[s.k]}"></span> ${esc(who(s.k))}<small>günlük bardak hedefi · ${((v*d.bardak_ml)/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})} L</small>`:`${s.ad}<small>${s.not}</small>`;
+    return `<div class="set-row${s.goal?' goal':''}" data-k="${s.k}"${s.goal?` style="--c:${TAGC[s.k]}"`:''}><div class="lbl">${lbl}</div><button type="button" data-d="-1" aria-label="Azalt">−</button><span class="val">${s.f?s.f(v):v}</span><button type="button" data-d="1" aria-label="Artır">+</button></div>`;
+  }).join('')+(d.me+d.partner?`<p class="adm-hint">Kavuşma: ikinizin toplamı ${d.me+d.partner} bardağa varınca (kişi başı en çok ${(Math.round(d.me*d.telafi*10)/10).toLocaleString('tr-TR')} ve ${(Math.round(d.partner*d.telafi*10)/10).toLocaleString('tr-TR')} sayılır).</p>`:'');
+}
+$('#admSet').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;const k=b.closest('.set-row').dataset.k,s=SETS.find(x=>x.k===k);
+  setDraft[k]=Math.round(Math.min(s.max,Math.max(s.min,setDraft[k]+s.step*b.dataset.d))*10)/10;renderSet();
+});
+$('#admSetSave').addEventListener('click',async()=>{
+  const d=setDraft;
+  const r=await panelDo('ayar',{hedef_me:d.me,hedef_partner:d.partner,telafi:d.telafi,dokme_sn:d.dokme_sn,bardak_ml:d.bardak_ml,sicratma_hak:d.sicratma_hak},'Ayarlar kaydedildi; iki telefona da gider.');
+  if(r){setDraft=null;renderAdmin()}
+});
 $('#admPassBtn').addEventListener('click',async()=>{
   const a=$('#admPass1').value,b=$('#admPass2').value;
   if(a.length<6){panelMsg(PERR.kisa);return}
