@@ -496,7 +496,7 @@ textarea:focus{border-color:#a8dbe4}
 .brand .title{user-select:none;-webkit-user-select:none}
 /* ---------- saat + hava ambiyansı ---------- */
 #sunDay,#sunSet,#moon{display:none}
-.amb-body{transition:transform 20s linear,opacity 2s ease}
+.amb-body{transition:opacity 2s ease}   /* güneş/ay 20 sn'de ~0,2 birim kayar: geçiş sürekli kare çizdiriyordu, kaldırıldı */
 .app.amb-fast .amb-body{transition:transform 1s ease,opacity 1s ease}
 .app.no-fade .amb-body{transition:none}
 .amb-rays{animation:ambSpin 80s linear infinite}
@@ -504,6 +504,14 @@ textarea:focus{border-color:#a8dbe4}
 #stars,#wxClouds,#clouds,#birds,#sunRefl,#moonRefl{transition:opacity 2s ease}
 #wxRain,#wxFog,#wxFlash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #wxRain{transition:opacity 1.5s}
+/* akıcılık: kümelenmiş yıldız ve ateşböceği; görünmeyenin canlandırması kapalı */
+.ffp{animation:ffp 2.2s ease-in-out infinite alternate}
+@keyframes ffp{from{opacity:.45}to{opacity:1}}
+.app[data-time="day"] #stars .star,.app.amb-nostars #stars .star,
+.app[data-time="day"]:not(.reunited) #fireflies .ff,.app[data-time="day"]:not(.reunited) #fireflies .ffp,
+.app.amb-nosun .amb-rays,.app.amb-nosr #sunRefl line,.app.amb-nomr #moonRefl line,
+.app.amb-nowxc #wxClouds .drift,#wxFog.off i,
+.app[data-time="day"] .lantern-glow,.app[data-time="day"] #beam{animation:none!important}
 #wxFog{opacity:0;transition:opacity 2s;overflow:hidden}
 #wxFog i{position:absolute;left:-40%;width:180%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0));filter:blur(6px);animation:fogDrift 38s ease-in-out infinite alternate}
 #wxFog i:nth-child(1){top:30%}#wxFog i:nth-child(2){top:46%;animation-duration:52s;animation-delay:-20s}#wxFog i:nth-child(3){top:60%;animation-duration:44s;animation-delay:-9s}
@@ -607,6 +615,8 @@ textarea:focus{border-color:#a8dbe4}
 .set-row .val{min-width:58px;text-align:center;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
 .set-row button{width:36px;height:34px;border:0;border-radius:11px;background:#f3e8dd;font-size:18px;font-weight:900;color:var(--ink)}
 .set-row.goal{background:color-mix(in srgb,var(--c) 12%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff)}
+/* akıcılık: su dökülmüyorken akış çizgisi boşuna 60 kare/sn çizdirmesin (görünmez ama sürekli animasyon) */
+#pour:not(.on) .stream-flow{animation:none}
 </style>
 </head>
 <body>
@@ -1590,7 +1600,9 @@ function otterSay(w,text,ms){
   g.classList.add('show');clearTimeout(sayTimers[w]);sayTimers[w]=setTimeout(()=>g.classList.remove('show'),ms||2600);
 }
 // sahne "slice" ile kırpıldığından telefonda viewBox'ın kenarları ekran dışında kalır
-function visibleX(){const sc=$('#scene'),cw=sc.clientWidth,ch=sc.clientHeight;const half=Math.min(200,cw/Math.max(cw/400,ch/720)/2);return [200-half,200+half]}
+let visX=null;
+function visibleX(){if(!visX){const sc=$('#scene'),cw=sc.clientWidth,ch=sc.clientHeight;const half=Math.min(200,cw/Math.max(cw/400,ch/720)/2);visX=[200-half,200+half]}return visX}
+new ResizeObserver(()=>{visX=null}).observe($('#scene'));
 function updateSpeech(){
   const [left,right]=visibleX();
   for(const w of ['me','partner']){const g=$('#say-'+w);if(!g.classList.contains('show')) continue;const v=view[w];const wd=+g.dataset.w||80;
@@ -1781,8 +1793,12 @@ $('#btnReset').addEventListener('click',()=>{if(!confirm('Örnek verilerle başt
 
 /* ================= Döngü ================= */
 function renderAll(){applyTime(true);renderTags();renderHats();renderPebbles(false);renderLilies(false);renderSplashDots();renderNoteBadge();renderSound();lastStatus='';updateStatus()}
-let last=performance.now(),statusTick=0;
+let last=performance.now(),statusTick=0,slowStamp=0,frameStamp=-1,busyUntil=0,rafOn=true;
+function kickFrame(){if(!rafOn){rafOn=true;requestAnimationFrame(frame)}}
+function isBusy(now){return pour.active||parts.length>0||now<busyUntil||reunionPending||Math.abs(progress()-dispP)>.003}
 function frame(now){
+  if(!isBusy(now)&&slowStamp===frameStamp){rafOn=false;return}
+  frameStamp=slowStamp;
   const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   // dökme
   if(pour.holding){const elp=now-pour.start;const n=Math.floor(elp/POUR_MS);while(pour.cups<n){pour.cups++;addCup(pour.who)}
@@ -2036,13 +2052,21 @@ if(member){state.active=member.slot;applySettings();renderTags();renderLink();st
 else if(session){startLive()}
 else showPairing();
 
+// ilk dokunuşta ses motorunu kurmak 270 ms (6x yavaş işlemcide) sürüyordu; açılıştan sonra boşta hazırla
+setTimeout(()=>{try{
+  if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC){actx=new AC();master=actx.createGain();master.gain.value=.55;master.connect(actx.destination)}}
+  if(actx) getNoise(actx);
+}catch(e){}},2500);
+// dokununca ana döngü 4 sn tam hızda çalışsın (boşta 20 kare/sn; bkz. kur.py 'akıcılık')
+document.addEventListener('pointerdown',()=>{busyUntil=performance.now()+4000;kickFrame()},true);
+
 /* ================= Saat + hava ambiyansı ================= */
-// Saat bir zaman servisinden alınır (çökerse cihaz saati), konum tarayıcıdan (izin yoksa Karabük),
+// Saat bir zaman servisinden alınır (çökerse cihaz saati), konum tarayıcıdan (izin yoksa Bartın),
 // hava ve gün doğumu/batımı Open-Meteo'dan (anahtarsız). Gökyüzü renkleri, güneş, ay, yıldızlar,
 // bulut, yağmur, kar, sis ve fırtına bunlara göre akıcı değişir. Panel bunu elle zorlayabilir.
 var AMB=null;
 const LKEY='samurKoyu.canli.konum';
-const KARABUK={lat:41.2061,lon:32.6204,ad:'Karabük'};
+const VARSAYILAN_KONUM={lat:41.6344,lon:32.3375,ad:'Bartın'};
 const AMB_VARS=['sky-top','sky-mid','sky-bot','hill-far','hill-near','floor','floor2','wb1','wb2','wf1','wf2','rock','rock-hi','rock-sh','moss','sand','sand2','leaf','leaf2','cloud'];
 const PALS={
   night:  ['#18224f','#2f3a74','#5a5690','#2b3a68','#33467a','#5c5a85','#4a4874','#30528b','#1d3466','#4170a8','#244477','#4c5080','#666c9c','#3a3d66','#4f7c78','#8e88ae','#7a749e','#4f7d79','#3f6766','#8a8fc0'],
@@ -2106,7 +2130,7 @@ function ambInit(){
   const saved=jget(LKEY,null);
   AMB={
     skew:0,timeSrc:'cihaz',timeAt:0,
-    loc:saved||Object.assign({kaynak:'varsayılan'},KARABUK),
+    loc:saved||Object.assign({kaynak:'varsayılan'},VARSAYILAN_KONUM),
     tz:null,sr:null,ss:null,wx:null,temp:null,wxAt:0,
     over:{saat:null,hava:null},prev:{saat:null,hava:null},
     lastKey:'',phase:null
@@ -2142,7 +2166,7 @@ async function syncClock(){
   setTimeout(()=>{if(AMB.timeSrc==='cihaz') syncClock()},60*1000);   // biraz sonra yine dene
 }
 
-/* konum: izin varsa tarayıcı, yoksa Karabük */
+/* konum: izin varsa tarayıcı, yoksa Bartın */
 function locate(){
   fetchWeather();
   if(!navigator.geolocation) return;
@@ -2154,7 +2178,7 @@ function locate(){
     if(moved){jset(LKEY,AMB.loc);placeName();fetchWeather()}
   },()=>{
     if(AMB.loc.kaynak==='konum') return;   // daha önce izin verilmişti, eski konum kalsın
-    AMB.loc=Object.assign({kaynak:'varsayılan'},KARABUK);
+    AMB.loc=Object.assign({kaynak:'varsayılan'},VARSAYILAN_KONUM);
   },{timeout:12000,maximumAge:30*60*1000});
 }
 async function placeName(){
@@ -2258,6 +2282,15 @@ function buildSky(){
   el('circle',{r:24,fill:'#fff6d8'},lit);
   el('circle',{cx:-8,cy:-7,r:5,fill:'#efe3bd',opacity:.7},lit);el('circle',{cx:9,cy:8,r:3.5,fill:'#efe3bd',opacity:.7},lit);el('circle',{cx:5,cy:-10,r:2.4,fill:'#efe3bd',opacity:.6},lit);
   sc.insertBefore(moonG,cl);
+  // akıcılık: 46 yıldız ve 18 ateşböceği ayrı ayrı canlandırılınca telefon her karede yüzlerce SVG
+  // öğesini yeniden hesaplıyordu. Aynı görüntü için yıldızlar 5, ateşböcekleri 6 küme halinde canlanır.
+  const st=$('#stars'),sg=[];
+  for(let i=0;i<5;i++){const g=el('g',{class:'star'},st);g.style.animationDuration=(2.3+i*.5).toFixed(1)+'s';g.style.animationDelay=(-i*.73).toFixed(2)+'s';sg.push(g)}
+  Array.from(st.querySelectorAll(':scope > circle')).forEach((c,i)=>{c.removeAttribute('class');c.style.animation='none';sg[i%5].appendChild(c)});
+  const ffs=Array.from($('#fireflies').querySelectorAll(':scope > .ff')),movers=ffs.slice(0,6);
+  movers.forEach(m=>{const p=el('g',{class:'ffp'},m);p.style.animationDelay=(-Math.random()*2).toFixed(1)+'s';Array.from(m.querySelectorAll(':scope > circle')).forEach(c=>p.appendChild(c))});
+  ffs.slice(6).forEach((f,i)=>{const p=movers[i%6].querySelector('.ffp');Array.from(f.querySelectorAll('circle')).forEach(c=>p.appendChild(c));f.parentNode.removeChild(f)});
+  $$('#fireflies circle.glow').forEach(c=>c.classList.remove('glow'));
   // havanın bulutları
   wxCl=el('g',{id:'wxClouds'});
   const r=rng(77);
@@ -2275,6 +2308,7 @@ function buildSky(){
   fogEl=document.createElement('div');fogEl.id='wxFog';fogEl.innerHTML='<i></i><i></i><i></i>';
   flashEl=document.createElement('div');flashEl.id='wxFlash';
   sc.after(canvas,fogEl,flashEl);
+  new ResizeObserver(en=>{const r=en[0].contentRect;canvasBox={w:r.width,h:r.height}}).observe(canvas);
   // saat rozeti
   clockEl=document.createElement('div');clockEl.className='clock';clockEl.id='clock';
   clockEl.innerHTML='<b id="clkT">--:--</b><span id="clkW"></span>';
@@ -2331,6 +2365,13 @@ function ambRender(instant){
   moonRefl.style.opacity=(moonVis*.85).toFixed(2);
   moonRefl.querySelector('.refl-x').setAttribute('transform',`translate(${(mp.x-300).toFixed(1)},0)`);
 
+  // görünmeyen katmanların canlandırması durur (görüntü aynı, telefon rahatlar)
+  app.classList.toggle('amb-nostars',nightW*(1-.9*w.c)<.03);
+  app.classList.toggle('amb-nosun',sunVis<.02);
+  app.classList.toggle('amb-nosr',sunVis*clamp(1-elev/.45,0,1)<.02);
+  app.classList.toggle('amb-nomr',moonVis<.02);
+  app.classList.toggle('amb-nowxc',w.c<=.15);
+  fogEl.classList.toggle('off',!w.f);
   // yağış, sis, fırtına
   setPrecip(w);
   fogEl.style.opacity=(w.f*(nightW>.5?.55:.85)).toFixed(2);
@@ -2375,7 +2416,7 @@ function ambSetOverride(saat,hava){
 function ambPreview(saat,hava){if(!AMB) return;ambFast();AMB.prev={saat:saat===undefined?AMB.prev.saat:saat,hava:hava===undefined?AMB.prev.hava:hava};AMB.lastKey='';ambTick()}
 
 /* ---------- yağmur / kar tuvali ---------- */
-let drops=[],precip={r:0,s:0},rainRaf=0,lastRainT=0;
+let canvasBox={w:390,h:844},drops=[],precip={r:0,s:0},rainRaf=0,lastRainT=0;
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setPrecip(w){
   precip={r:w.r||0,s:w.s||0,wind:clamp((AMB.wind||12)/40,.1,.9)};
@@ -2391,8 +2432,9 @@ function newDrop(top){
     v:snow?(28+Math.random()*40):(520+Math.random()*320),len:8+Math.random()*14,r:1+Math.random()*2.2,ph:Math.random()*6};
 }
 function rainLoop(t){
+  if(t-lastRainT<30){rainRaf=requestAnimationFrame(rainLoop);return}   // yağmur ~30 kare/sn yeter (akıcılık)
   const dt=Math.min(.05,(t-lastRainT)/1000);lastRainT=t;
-  const dpr=Math.min(2,devicePixelRatio||1),cw=canvas.clientWidth,ch=canvas.clientHeight;
+  const dpr=Math.min(2,devicePixelRatio||1),cw=canvasBox.w,ch=canvasBox.h;   // boy önbellekten: her karede okumak yerleşimi zorlar
   if(canvas.width!==Math.round(cw*dpr)||canvas.height!==Math.round(ch*dpr)){canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr)}
   const W=canvas.width,H=canvas.height;
   ctx2.clearRect(0,0,W,H);
@@ -2401,19 +2443,21 @@ function rainLoop(t){
   const night=app.dataset.time==='night';
   const slant=precip.wind*.35;
   ctx2.lineCap='round';
+  // yüzlerce damla tek yolda çizilir (damla başına stroke/fill çağrısı yerine kare başına bir tane)
+  const rp=new Path2D(),sp=new Path2D();let nr=0,ns=0;
   for(let i=0;i<drops.length;i++){
     const p=drops[i];
     if(p.snow){
       p.y+=p.v*dpr*dt;p.x+=(Math.sin(t/900+p.ph)*14+precip.wind*20)*dpr*dt;
-      ctx2.fillStyle=night?'rgba(230,236,255,.85)':'rgba(255,255,255,.92)';
-      ctx2.beginPath();ctx2.arc(p.x,p.y,p.r*dpr,0,6.283);ctx2.fill();
+      sp.moveTo(p.x+p.r*dpr,p.y);sp.arc(p.x,p.y,p.r*dpr,0,6.283);ns++;
     }else{
       p.y+=p.v*dpr*dt;p.x+=p.v*slant*dpr*dt;
-      ctx2.strokeStyle=night?'rgba(190,205,255,.45)':'rgba(235,245,255,.6)';ctx2.lineWidth=1.2*dpr;
-      ctx2.beginPath();ctx2.moveTo(p.x,p.y);ctx2.lineTo(p.x-p.len*slant*dpr,p.y-p.len*dpr);ctx2.stroke();
+      rp.moveTo(p.x,p.y);rp.lineTo(p.x-p.len*slant*dpr,p.y-p.len*dpr);nr++;
     }
     if(p.y>H+10||p.x>W+40) drops[i]=newDrop(true);
   }
+  if(ns){ctx2.fillStyle=night?'rgba(230,236,255,.85)':'rgba(255,255,255,.92)';ctx2.fill(sp)}
+  if(nr){ctx2.strokeStyle=night?'rgba(190,205,255,.45)':'rgba(235,245,255,.6)';ctx2.lineWidth=1.2*dpr;ctx2.stroke(rp)}
   rainRaf=requestAnimationFrame(rainLoop);
 }
 let stormT=null;
@@ -2426,6 +2470,35 @@ function setStorm(on){
     stormT=setTimeout(strike,1500);
   }else if(!on&&stormT){clearTimeout(stormT);stormT=null}
 }
+
+/* ---------- akıcılık: süs animasyonları tek saatle ~20 Hz ----------
+   Sahnede ~40 sonsuz animasyon (yıldız, ateşböceği, bulut, ot, kuyruk...) ve 20 sn'de bir başlayan renk/konum geçişleri var;
+   hepsi SVG içinde.
+   Tarayıcı SVG'nin içindekileri ayrı katmana almıyor; her animasyonlu kare, sahnenin düzen + boyama
+   işini baştan yapıyor (6 kat yavaş işlemcide kare başına ~45 ms). Hareketler zaten yavaş (2-150 sn),
+   bu yüzden hepsini durdurup zamanlarını tek bir saatle, saniyede 20 kez ilerletiyoruz:
+   görüntü aynı, ama tarayıcı saniyede 60 yerine 20 kare çiziyor ve dokunmaya zaman kalıyor. */
+const SLOW_MS=50;   // 20 Hz
+const slowSt=new WeakMap();
+function slowTick(){
+  setTimeout(slowTick,SLOW_MS);
+  if(document.hidden) return;
+  slowStamp++;kickFrame();   // ana döngü (su dalgası) da bu saatte bir kare çizer
+  const T=performance.now();
+  for(const a of document.getAnimations()){
+    const tr=a instanceof CSSTransition;
+    if(!tr&&!(a instanceof CSSAnimation)) continue;
+    const e=a.effect,t=e&&e.target;
+    if(!t||!(t instanceof SVGElement)||(!tr&&e.getComputedTiming().iterations!==Infinity)) continue;
+    if(t.closest('#pour,#fx')) continue;   // su dökme akışı gerçek zamanlı kalsın
+    let st=slowSt.get(a);
+    if(!st){st={t0:T,base:+a.currentTime||0};slowSt.set(a,st);a.pause()}
+    const cur=st.base+(T-st.t0);
+    if(tr&&cur>=e.getComputedTiming().endTime){a.cancel();continue}   // durdurulmuş geçiş kendi kendine bitmez: bitince kaldır (değer zaten son değer)
+    a.currentTime=cur;
+  }
+}
+setTimeout(slowTick,SLOW_MS);
 
 ambInit();
 window.samurAmb=()=>AMB;   // hata ayıklama için
