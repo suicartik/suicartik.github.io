@@ -625,6 +625,13 @@ textarea:focus{border-color:#a8dbe4}
 #pushCard .row{display:flex;align-items:center;gap:10px;margin-top:8px}
 #pushCard .primary{margin-top:0;padding:10px 18px;width:auto;flex:1;font-size:14px}
 #pushCard .link-btn{padding:8px 10px}
+/* yazılar dokununca kapanır */
+.say.show{pointer-events:auto;cursor:pointer}
+.say .sx{font-size:10px;font-weight:600;fill:#4b3a34;opacity:.4}
+.toast{z-index:10}
+.toast.show{pointer-events:auto;cursor:pointer}
+.toast.show::after{content:' ✕';font-size:11px;font-weight:600;opacity:.4;margin-left:4px}
+.notif.show{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1399,6 +1406,7 @@ const otterEl={},view={};
   el('path',{d:'M-6,10 L0,18 L6,10 Z',fill:'#fff'},s);
   el('rect',{x:-40,y:-13,width:80,height:26,rx:13,fill:'#fff'},s);
   el('text',{x:0,y:0.5},s);
+  s.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sayClose(w)});
 });
 
 /* ---------- Kumsal çakılları ---------- */
@@ -1610,10 +1618,13 @@ function onOtterTap(w){
   } else nudge();
 }
 const sayTimers={};
-function otterSay(w,text,ms){
+function sayClose(w){const g=$('#say-'+w);g.classList.remove('show');clearTimeout(sayTimers[w])}
+function otterSay(w,text,ms,auto){
+  if(auto&&(['me','partner'].some(k=>$('#say-'+k).classList.contains('show')))) return;
   const g=$('#say-'+w),t=g.querySelector('text');t.textContent=text;
+  const sx=document.createElementNS('http://www.w3.org/2000/svg','tspan');sx.setAttribute('class','sx');sx.textContent='  ✕';t.appendChild(sx);
   const wd=Math.max(60,t.getComputedTextLength()+24);const r=g.querySelector('rect');r.setAttribute('x',-wd/2);r.setAttribute('width',wd);g.dataset.w=wd;
-  g.classList.add('show');clearTimeout(sayTimers[w]);sayTimers[w]=setTimeout(()=>g.classList.remove('show'),ms||2600);
+  g.classList.add('show');clearTimeout(sayTimers[w]);
 }
 // sahne "slice" ile kırpıldığından telefonda viewBox'ın kenarları ekran dışında kalır
 let visX=null;
@@ -1708,9 +1719,11 @@ function updateStatus(){
 }
 
 /* ================= Toast & bildirim ================= */
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3000)}
-let notifT;function showNotif(t,b){$('#notifT').textContent=t;$('#notifB').textContent=b;const n=$('#notif');n.classList.add('show');clearTimeout(notifT);notifT=setTimeout(()=>n.classList.remove('show'),3600)}
-$('#notif').addEventListener('click',()=>$('#notif').classList.remove('show'));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show')}
+$('#toast').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();$('#toast').classList.remove('show')});
+let notifT;function showNotif(t,b){$('#notifT').textContent=t;$('#notifB').textContent=b;const n=$('#notif');n.classList.add('show')}
+$('#notif').addEventListener('pointerdown',e=>{e.stopPropagation()});
+$('#notif').addEventListener('click',e=>{e.stopPropagation();$('#notif').classList.remove('show')});
 
 /* ================= Etiketler, şapkalar ================= */
 function renderTags(){
@@ -1841,7 +1854,7 @@ requestAnimationFrame(frame);
 setInterval(()=>{rollover();applyTime()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();renderAll()}});
 // ilk açılışta küçük bir selam
-setTimeout(()=>{if(member) otterSay(state.active,'Basılı tut, koya su dökelim! 💧',3200)},1200);
+setTimeout(()=>{if(member) otterSay(state.active,'Basılı tut, koya su dökelim! 💧',0,true)},1200);
 
 /* ================= Canlı eşitleme (1. aşama: çift kodu + bardaklar) ================= */
 const API='https://objpmkfhvhiphihhvyjs.supabase.co';
